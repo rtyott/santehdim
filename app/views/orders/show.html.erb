@@ -45,7 +45,7 @@
        <b><%= @order.delivery_method&.pickup? ? "Самовивіз" : "Адреса" %>:</b> <%= @order.delivery_address %><br>
        <b>Оплата:</b> <%= @order.payment_method %></p>
     <% if @order.ttn.present? %>
-      <p class="small"><b>Номер накладної:</b> <%= link_to @order.ttn, @order.tracking_url, target: "_blank", rel: "noopener" %>
+      <p class="small"><b>Номер накладної:</b> <%= tracking_link(@order) %>
         <span class="muted">(відстежити на сайті «Нової пошти»)</span></p>
     <% end %>
   </aside>

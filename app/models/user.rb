@@ -16,7 +16,7 @@ class User < ApplicationRecord
   validates :phone, format: { with: /\A\+380\d{9}\z/, message: "має бути у форматі +380XXXXXXXXX" },
                     allow_blank: true
   validates :password, length: { minimum: 8 },
-                       format: { with: /\A(?=.*[[:alpha:]])(?=.*\d)/, message: "має містити літери та цифри" },
+                       format: { with: /\A(?=.*[[:alpha:]])(?=.*\d).+\z/m, message: "має містити літери та цифри" },
                        allow_nil: true
   validates :role, inclusion: { in: ROLES }
 

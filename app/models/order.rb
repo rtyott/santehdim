@@ -72,7 +72,7 @@ class Order < ApplicationRecord
   end
 
   def tracking_url
-    "https://novaposhta.ua/tracking/?cargo_number=#{ttn}" if ttn.present?
+    "https://novaposhta.ua/tracking/?cargo_number=#{ERB::Util.url_encode(ttn)}" if ttn.present?
   end
 
   private

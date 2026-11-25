@@ -38,7 +38,11 @@ class OrdersController < ApplicationController
       session[:cart] = {}
       session.delete(:promo)
       session[:last_order_id] = @order.id
-      redirect_to order_path(@order), notice: "Замовлення №#{@order.id} успішно оформлено!"
+      if @order.online_payment?
+        redirect_to new_order_payment_path(@order), notice: "Замовлення №#{@order.id} оформлено. Залишилося його оплатити."
+      else
+        redirect_to order_path(@order), notice: "Замовлення №#{@order.id} успішно оформлено!"
+      end
     else
       load_summary
       render :new, status: 422
@@ -47,9 +51,7 @@ class OrdersController < ApplicationController
 
   def show
     @order = Order.includes(order_items: :product).find(params[:id])
-    allowed = session[:last_order_id] == @order.id ||
-              (logged_in? && (@order.user_id == current_user.id || staff?))
-    redirect_to root_path, alert: "Замовлення не знайдено" unless allowed
+    redirect_to root_path, alert: "Замовлення не знайдено" unless order_accessible?(@order)
   end
 
   # Повторити замовлення з особистого кабінету (FR-044)

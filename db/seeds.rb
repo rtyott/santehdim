@@ -4,6 +4,7 @@
 Product.find_each { |product| product.images.purge }
 ContactMessage.delete_all
 Review.delete_all
+Payment.delete_all
 OrderItem.delete_all
 Order.delete_all
 DeliveryMethod.delete_all
@@ -107,7 +108,9 @@ order.calculate_total
 order.save!
 
 order2 = Order.new(user: buyer, name: buyer.name, email: buyer.email, phone: buyer.phone,
-                   delivery_method: pickup, payment_method: "Картка онлайн", status: "Нове")
+                   delivery_method: pickup, status: "Нове",
+                   # неоплачене онлайн-замовлення — у кабінеті покупця буде кнопка «Оплатити»
+                   payment_method: PaymentGateway.provider ? Order::ONLINE_PAYMENT : "При отриманні")
 order2.order_items.build(product: created[11], quantity: 2, price: created[11].price)
 order2.calculate_total
 order2.save!

@@ -67,7 +67,7 @@
         <span class="muted small">(готівкою або карткою)</span></label>
       <% if PaymentGateway.provider %>
         <label class="radio"><%= f.radio_button :payment_method, Order::ONLINE_PAYMENT %> <%= Order::ONLINE_PAYMENT %>
-          <span class="muted small">(навчальний режим — оплата імітується)</span></label>
+          <span class="muted small">(Visa / Mastercard; навчальний режим — гроші не списуються)</span></label>
         <p class="muted small">Після підтвердження замовлення відкриється сторінка оплати.</p>
       <% end %>
       <%= f.label :comment, "Коментар до замовлення" %>

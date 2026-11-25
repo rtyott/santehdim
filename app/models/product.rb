@@ -17,7 +17,7 @@ class Product < ApplicationRecord
 
   # Текст для пошуку в нижньому регістрі: SQLite не вміє LOWER() для кирилиці
   before_save do
-    self.search_text = [name, sku, brand, description].compact.join(" ").downcase
+    self.search_text = [ name, sku, brand, description ].compact.join(" ").downcase
   end
 
   def in_stock?

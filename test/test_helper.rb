@@ -13,3 +13,15 @@ module ActiveSupport
     # Add more helper methods to be used by all tests here...
   end
 end
+
+# Власний код: вхід під тестовим користувачем в інтеграційних тестах
+# (у всіх фікстур users.yml пароль password123)
+module SignInHelper
+  def sign_in_as(user, password: "password123")
+    post login_path, params: { email: user.email, password: password }
+  end
+end
+
+class ActionDispatch::IntegrationTest
+  include SignInHelper
+end

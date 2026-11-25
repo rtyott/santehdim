@@ -1,0 +1,14 @@
+# Власний код: відгуки — один опублікований і один на модерації
+approved_review:
+  product: mixer
+  user: buyer
+  rating: 5
+  body: Гарний змішувач, легко встановив сам.
+  approved: true
+
+pending_review:
+  product: mixer
+  user: buyer
+  rating: 1
+  body: Відгук, який ще не пройшов модерацію.
+  approved: false

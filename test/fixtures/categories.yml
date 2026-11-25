@@ -1,0 +1,13 @@
+# Власний код: тестові категорії (дерево: Змішувачі → Для кухні)
+mixers:
+  name: Змішувачі
+  position: 1
+
+kitchen:
+  name: Для кухні
+  parent: mixers
+  position: 1
+
+sinks:
+  name: Раковини
+  position: 2

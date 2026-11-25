@@ -8,7 +8,7 @@ class HomeController < ApplicationController
     # Обкладинка категорії — фото першого товару з цієї категорії або її підкатегорій
     with_photo = Product.visible.with_attached_images.joins(:images_attachments).distinct
     @category_covers = @nav_categories.to_h do |category|
-      [category.id, with_photo.where(category_id: category.self_and_descendant_ids).first]
+      [ category.id, with_photo.where(category_id: category.self_and_descendant_ids).first ]
     end
     @banner_product = with_photo.where(featured: true).first
   end

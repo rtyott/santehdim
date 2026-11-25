@@ -1,7 +1,7 @@
 # Власний код: керування товарами і їх фото (FR-050, FR-051)
 module Admin
   class ProductsController < BaseController
-    before_action :set_product, only: [:edit, :update, :destroy, :remove_image]
+    before_action :set_product, only: [ :edit, :update, :destroy, :remove_image ]
 
     def index
       @products = Product.with_attached_images.includes(:category).order(:name)

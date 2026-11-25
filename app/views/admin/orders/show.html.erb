@@ -21,7 +21,9 @@
       <% @order.order_items.each do |item| %>
         <tr><td><%= item.product.name %></td><td><%= item.quantity %> × <%= money(item.price) %></td><td><%= money(item.subtotal) %></td></tr>
       <% end %>
-      <tr><td colspan="2">Знижка</td><td>−<%= money(@order.discount) %></td></tr>
+      <% if @order.discount > 0 %>
+        <tr><td colspan="2">Знижка</td><td>−<%= money(@order.discount) %></td></tr>
+      <% end %>
       <tr><td colspan="2">Доставка</td><td><%= money(@order.delivery_cost) %></td></tr>
       <tr class="total-row"><td colspan="2">Разом</td><td><%= money(@order.total) %></td></tr>
     </table>

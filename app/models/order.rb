@@ -1,8 +1,8 @@
 # Власний код: модель замовлення (UC-05, FR-025, FR-027, FR-030)
 class Order < ApplicationRecord
-  STATUSES = ["Нове", "Оплачено", "В обробці", "Відправлено", "Виконано", "Скасовано"].freeze
+  STATUSES = [ "Нове", "Оплачено", "В обробці", "Відправлено", "Виконано", "Скасовано" ].freeze
   DELIVERY = { "Самовивіз" => 0, "Нова пошта" => 80, "Кур'єр" => 150 }.freeze
-  PAYMENT = ["При отриманні", "Картка онлайн"].freeze
+  PAYMENT = [ "При отриманні", "Картка онлайн" ].freeze
 
   belongs_to :user, optional: true # гість може оформити замовлення без реєстрації
   has_many :order_items, dependent: :destroy

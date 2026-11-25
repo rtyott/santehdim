@@ -62,7 +62,7 @@
   <label for="tab-reviews">Відгуки (<%= @reviews.size %>)</label>
 
   <div class="tab-panel panel-desc">
-    <p><%= simple_format(@product.description) %></p>
+    <%= simple_format(@product.description) %>
   </div>
 
   <div class="tab-panel panel-specs">

@@ -1,4 +1,4 @@
-# Власний код: відгуки — один опублікований і один на модерації
+# Власний код: відгуки — опублікований (змішувач) і на модерації (раковина), обидва від покупця buyer
 approved_review:
   product: mixer
   user: buyer
@@ -7,7 +7,7 @@ approved_review:
   approved: true
 
 pending_review:
-  product: mixer
+  product: sink
   user: buyer
   rating: 1
   body: Відгук, який ще не пройшов модерацію.

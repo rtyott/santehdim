@@ -27,3 +27,17 @@ online_unpaid:
   status: Нове
   discount: 0
   total: 1890
+
+# Виконане замовлення Марії: вона купила змішувач BauEdge і може залишити на нього відгук
+newcomer_order:
+  user: newcomer
+  name: Марія Коваль
+  email: maria@test.ua
+  phone: "+380631234567"
+  delivery_method: pickup
+  delivery_name: Самовивіз
+  delivery_cost: 0
+  payment_method: При отриманні
+  status: Виконано
+  discount: 0
+  total: 2450

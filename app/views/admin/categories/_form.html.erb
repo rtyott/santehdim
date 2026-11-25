@@ -1,0 +1,12 @@
+<%# Власний код: форма категорії; категорію не можна вкласти саму в себе %>
+<%= render "shared/errors", record: category %>
+<% excluded = category.persisted? ? category.self_and_descendant_ids : [] %>
+<%= form_with model: [ :admin, category ], class: "form admin-form" do |f| %>
+  <div class="form-grid">
+    <div><%= f.label :name, "Назва" %><%= f.text_field :name, required: true, maxlength: 60 %></div>
+    <div><%= f.label :parent_id, "Батьківська категорія" %>
+      <%= f.select :parent_id, category_options.reject { |_, id| excluded.include?(id) }, include_blank: "— коренева категорія —" %></div>
+    <div><%= f.label :position, "Порядок у меню" %><%= f.number_field :position, step: 1 %></div>
+  </div>
+  <%= f.submit "Зберегти", class: "btn btn-primary" %>
+<% end %>

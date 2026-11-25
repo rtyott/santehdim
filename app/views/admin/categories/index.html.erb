@@ -1,0 +1,17 @@
+<%# Власний код: дерево категорій в адмінці (FR-055) %>
+<% content_for :title, "Категорії" %>
+<%= render "admin/shared/nav" %>
+<div class="toolbar">
+  <h1>Категорії</h1>
+  <%= link_to "+ Додати категорію", new_admin_category_path, class: "btn btn-primary" %>
+</div>
+<table class="table admin-table">
+  <thead><tr><th>Назва</th><th>Товарів</th><th>Порядок</th><th></th></tr></thead>
+  <tbody>
+    <% @roots.each do |category| %>
+      <%= render "admin/categories/row", category: category, depth: 0 %>
+    <% end %>
+  </tbody>
+</table>
+<p class="muted small">Допускається до <%= Category::MAX_DEPTH %> рівнів вкладеності. Видалити можна лише порожню
+  категорію — без товарів і підкатегорій.</p>

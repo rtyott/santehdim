@@ -1,0 +1,16 @@
+<%# Власний код: редагування профілю покупця (FR-016) %>
+<% content_for :title, "Редагування профілю" %>
+<div class="auth-box">
+  <h1>Мій профіль</h1>
+  <%= render "shared/errors", record: @user %>
+  <%= form_with model: @user, url: account_path, method: :patch, class: "form" do |f| %>
+    <%= f.label :name, "Ім'я та прізвище" %>
+    <%= f.text_field :name, required: true %>
+    <%= f.label :email, "Email" %>
+    <%= f.email_field :email, required: true %>
+    <%= f.label :phone, "Телефон" %>
+    <%= f.telephone_field :phone, placeholder: "+380XXXXXXXXX" %>
+    <%= f.submit "Зберегти", class: "btn btn-primary btn-block" %>
+  <% end %>
+  <p class="muted"><%= link_to "Змінити пароль", account_password_path %> · <%= link_to "← До кабінету", account_path %></p>
+</div>

@@ -30,6 +30,8 @@ class Order < ApplicationRecord
 
   # Скасування повертає товари на склад (FR-085)
   after_update :return_stock, if: -> { saved_change_to_status?(to: "Скасовано") }
+  # Покупець отримує лист про кожну зміну статусу (FR-029)
+  after_update_commit :notify_status_change, if: :saved_change_to_status?
 
   def items_total
     order_items.to_a.sum { |item| item.price * item.quantity }
@@ -94,6 +96,10 @@ class Order < ApplicationRecord
 
   def cancellation_is_final
     errors.add(:status, "— скасоване замовлення не можна відновити") if status_changed? && status_was == "Скасовано"
+  end
+
+  def notify_status_change
+    OrderMailer.status_changed(self).deliver_later
   end
 
   def return_stock

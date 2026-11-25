@@ -1,0 +1,12 @@
+<%# Власний код: лист-підтвердження замовлення %>
+<p>Вітаємо, <%= @order.name %>!</p>
+<p>Дякуємо за замовлення в інтернет-магазині «СантехДім». Ми отримали його й незабаром почнемо збирати.</p>
+<h3>Замовлення №<%= @order.id %> від <%= @order.created_at.strftime("%d.%m.%Y %H:%M") %></h3>
+<%= render "order_mailer/items", order: @order %>
+<p><b>Доставка:</b> <%= @order.delivery_name %> — <%= @order.delivery_address %><br>
+   <b>Оплата:</b> <%= @order.payment_method %></p>
+<% if @order.payable_online? %>
+  <p><%= link_to "Оплатити замовлення онлайн", new_order_payment_url(@order) %></p>
+<% end %>
+<p>Стан замовлення можна переглянути в <%= link_to "особистому кабінеті", account_url %>.<br>
+   Питання? Відповідайте на цей лист або телефонуйте: +380 (67) 123-45-67.</p>

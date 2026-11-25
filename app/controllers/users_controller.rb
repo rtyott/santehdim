@@ -7,7 +7,7 @@ class UsersController < ApplicationController
   def create
     @user = User.new(user_params.merge(role: "customer"))
     if @user.save
-      session[:user_id] = @user.id
+      start_session_for(@user)
       redirect_to account_path, notice: "Реєстрація успішна. Вітаємо, #{@user.name}!"
     else
       render :new, status: 422

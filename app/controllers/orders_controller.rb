@@ -38,6 +38,7 @@ class OrdersController < ApplicationController
       session[:cart] = {}
       session.delete(:promo)
       session[:last_order_id] = @order.id
+      OrderMailer.confirmation(@order).deliver_later
       if @order.online_payment?
         redirect_to new_order_payment_path(@order), notice: "Замовлення №#{@order.id} оформлено. Залишилося його оплатити."
       else

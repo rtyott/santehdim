@@ -1,0 +1,19 @@
+Вітаємо, <%= @order.name %>!
+
+Дякуємо за замовлення в інтернет-магазині «СантехДім». Ми отримали його й незабаром почнемо збирати.
+
+Замовлення №<%= @order.id %> від <%= @order.created_at.strftime("%d.%m.%Y %H:%M") %>
+<% @order.order_items.each do |item| %>
+- <%= item.product.name %> × <%= item.quantity %> — <%= money(item.subtotal) %>
+<% end %>
+<% if @order.discount > 0 %>Знижка: −<%= money(@order.discount) %>
+<% end %>Доставка (<%= @order.delivery_name %>): <%= @order.delivery_cost.zero? ? "безкоштовно" : money(@order.delivery_cost) %>
+До сплати: <%= money(@order.total) %>
+
+Доставка: <%= @order.delivery_name %> — <%= @order.delivery_address %>
+Оплата: <%= @order.payment_method %>
+<% if @order.payable_online? %>
+Оплатити онлайн: <%= new_order_payment_url(@order) %>
+<% end %>
+Особистий кабінет: <%= account_url %>
+Телефон: +380 (67) 123-45-67

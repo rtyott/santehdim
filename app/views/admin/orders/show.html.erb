@@ -19,7 +19,7 @@
       <%= f.submit "Зберегти", class: "btn btn-primary btn-sm" %>
     <% end %>
     <% if @order.ttn.present? %>
-      <p class="small"><%= link_to "Відстежити посилку #{@order.ttn}", @order.tracking_url, target: "_blank", rel: "noopener" %></p>
+      <p class="small"><%= tracking_link(@order, "Відстежити посилку #{@order.ttn}") %></p>
     <% end %>
   </section>
   <section class="card">

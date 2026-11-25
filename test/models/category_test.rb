@@ -26,4 +26,33 @@ class CategoryTest < ActiveSupport::TestCase
     assert_not categories(:sinks).destroy
     assert Category.exists?(categories(:sinks).id)
   end
+
+  test "рівень вкладеності і висота піддерева" do
+    assert_equal 1, categories(:mixers).depth
+    assert_equal 2, categories(:kitchen).depth
+    assert_equal 2, categories(:mixers).subtree_height
+  end
+
+  test "третій рівень дозволено, четвертий — ні" do
+    third = Category.create!(name: "Сенсорні", parent: categories(:kitchen))
+    fourth = Category.new(name: "Занадто глибоко", parent: third)
+    assert_not fourth.valid?
+    assert fourth.errors[:parent].any?
+  end
+
+  test "гілку з підкатегоріями не можна перенести так, щоб вийшло більше 3 рівнів" do
+    categories(:mixers).parent = categories(:sinks) # змішувачі (2 рівні) під раковини → 3 рівні — можна
+    assert categories(:mixers).valid?
+    sub = Category.create!(name: "Накладні", parent: categories(:sinks))
+    categories(:mixers).parent = sub # 2 + 3 = 4 рівні — не можна
+    assert_not categories(:mixers).valid?
+  end
+
+  test "категорію не можна вкласти саму в себе чи у свою підкатегорію" do
+    mixers = categories(:mixers)
+    mixers.parent = mixers
+    assert_not mixers.valid?
+    mixers.parent = categories(:kitchen)
+    assert_not mixers.valid?
+  end
 end

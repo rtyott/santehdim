@@ -1,0 +1,39 @@
+<%# Власний код: перегляд звернення, зміна статусу і відповідь клієнту (FR-063, FR-064) %>
+<% content_for :title, "Звернення №#{@message.id}" %>
+<%= render "admin/shared/nav" %>
+<h1>Звернення №<%= @message.id %></h1>
+<div class="account-grid">
+  <section class="card">
+    <h3>Від кого</h3>
+    <p><b><%= @message.name %></b><%= " (гість)" unless @message.user_id %><br>
+       <%= mail_to @message.email %><br>
+       <%= @message.phone %></p>
+    <p class="small muted">Надіслано <%= @message.created_at.strftime("%d.%m.%Y о %H:%M") %></p>
+    <% if @message.user %>
+      <p class="small">Замовлень у покупця: <%= @message.user.orders.count %></p>
+    <% end %>
+    <%= form_with model: @message, url: admin_message_path(@message), method: :patch, class: "status-form" do |f| %>
+      <%= f.label :status, "Статус" %>
+      <%= f.select :status, ContactMessage::STATUSES %>
+      <%= f.submit "Змінити", class: "btn btn-light btn-sm" %>
+    <% end %>
+  </section>
+
+  <section class="card">
+    <h3><%= @message.subject %> <span class="status <%= status_class(@message.status) %>"><%= @message.status %></span></h3>
+    <div class="message-body"><%= simple_format(@message.body) %></div>
+
+    <% if @message.answered? %>
+      <h4>Відповідь магазину <span class="muted small">від <%= @message.replied_at.strftime("%d.%m.%Y %H:%M") %></span></h4>
+      <div class="message-reply"><%= simple_format(@message.admin_reply) %></div>
+    <% else %>
+      <h4>Відповісти клієнту</h4>
+      <%= form_with model: @message, url: reply_admin_message_path(@message), method: :post, class: "form" do |f| %>
+        <%= f.text_area :admin_reply, rows: 6, required: true, maxlength: 3000,
+                        placeholder: "Текст відповіді надійде клієнту на #{@message.email}" %>
+        <%= f.submit "Надіслати відповідь і закрити звернення", class: "btn btn-primary" %>
+      <% end %>
+    <% end %>
+  </section>
+</div>
+<p><%= link_to "← До всіх звернень", admin_messages_path %></p>

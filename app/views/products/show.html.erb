@@ -49,6 +49,7 @@
       <%= button_to toggle_favorite_path(@product), class: "btn btn-light btn-with-icon#{' is-favorite' if favorite}" do %>
         <%= svg_icon(:heart, filled: favorite) %> <%= favorite ? "В обраному" : "В обране" %>
       <% end %>
+      <%= link_to "Запитати про товар", contacts_path(product_id: @product.id), class: "btn btn-light" %>
     </div>
   </div>
 </div>

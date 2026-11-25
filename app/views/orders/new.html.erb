@@ -1,9 +1,10 @@
-<%# Власний код: оформлення замовлення — блоки «Контакти», «Доставка», «Оплата», «Підтвердження» (UC-05) %>
+<%# Власний код: оформлення замовлення — блоки «Контакти», «Доставка», «Оплата», «Підтвердження» (UC-05, FR-070..FR-072) %>
 <% content_for :title, "Оформлення замовлення" %>
 <h1>Оформлення замовлення</h1>
 <%= render "shared/errors", record: @order %>
 
-<%= form_with model: @order, class: "checkout" do |f| %>
+<%= form_with model: @order, class: "checkout",
+              data: { controller: "checkout", checkout_goods_value: @goods_total.to_f } do |f| %>
   <div class="checkout-steps">
     <section class="step">
       <h3><span class="step-num">1</span> Контакти</h3>
@@ -17,14 +18,47 @@
 
     <section class="step">
       <h3><span class="step-num">2</span> Доставка</h3>
-      <% Order::DELIVERY.each do |method, cost| %>
-        <label class="radio">
-          <%= f.radio_button :delivery_method, method %>
-          <%= method %> <span class="muted">(<%= cost.zero? ? "безкоштовно" : money(cost) %>)</span>
+      <% @delivery_methods.each do |method| %>
+        <label class="radio delivery-option">
+          <%= f.radio_button :delivery_method_id, method.id,
+                             data: { checkout_target: "method", action: "checkout#update",
+                                     kind: method.kind, cost: method.cost_for(@goods_total).to_f } %>
+          <b><%= method.name %></b> <span class="muted">(<%= delivery_price_label(method, @goods_total) %>)</span>
+          <% if method.description.present? %><span class="muted small d-block"><%= method.description %></span><% end %>
         </label>
       <% end %>
-      <%= f.label :address, "Місто та відділення / адреса" %>
-      <%= f.text_field :address, placeholder: "Напр.: Івано-Франківськ, відділення №5" %>
+
+      <p class="muted small" data-checkout-target="pickupNote">
+        Забрати замовлення можна за адресою <%= DeliveryMethod::STORE_ADDRESS %>: Пн–Пт 9:00–19:00, Сб 10:00–16:00.
+        Ми зателефонуємо, коли воно буде готове.
+      </p>
+
+      <%# Підказки міст і відділень з API «Нової пошти»; без JavaScript або API це звичайні текстові поля %>
+      <div data-controller="np-lookup"
+           data-np-lookup-cities-url-value="<%= delivery_cities_path %>"
+           data-np-lookup-warehouses-url-value="<%= delivery_warehouses_path %>">
+        <div data-checkout-target="cityField">
+          <%= f.label :city, "Населений пункт" %>
+          <%= f.text_field :city, list: "np-cities", autocomplete: "off", placeholder: "Почніть вводити, напр.: Івано-Франківськ",
+                           data: { np_lookup_target: "city", action: "input->np-lookup#searchCities change->np-lookup#pickCity" } %>
+          <datalist id="np-cities" data-np-lookup-target="cityList"></datalist>
+          <%= f.hidden_field :city_ref, data: { np_lookup_target: "cityRef" } %>
+        </div>
+
+        <div data-checkout-target="warehouseField">
+          <%= f.label :warehouse, "Відділення або поштомат" %>
+          <%= f.text_field :warehouse, list: "np-warehouses", autocomplete: "off", placeholder: "Номер або вулиця, напр.: Відділення №5",
+                           data: { np_lookup_target: "warehouse",
+                                   action: "focus->np-lookup#loadWarehouses input->np-lookup#searchWarehouses change->np-lookup#pickWarehouse" } %>
+          <datalist id="np-warehouses" data-np-lookup-target="warehouseList"></datalist>
+          <%= f.hidden_field :warehouse_ref, data: { np_lookup_target: "warehouseRef" } %>
+        </div>
+      </div>
+
+      <div data-checkout-target="addressField">
+        <%= f.label :address, "Вулиця, будинок, квартира" %>
+        <%= f.text_field :address, placeholder: "Напр.: вул. Незалежності, 10, кв. 5" %>
+      </div>
     </section>
 
     <section class="step">
@@ -44,10 +78,15 @@
       <div class="sum-row"><span><%= item[:product].name %> × <%= item[:quantity] %></span><span><%= money(item[:subtotal]) %></span></div>
     <% end %>
     <% if @discount_percent > 0 %>
-      <div class="sum-row discount"><span>Знижка <%= @discount_percent %>%</span><span>−<%= money(@items_total * @discount_percent / 100) %></span></div>
+      <div class="sum-row discount"><span>Знижка <%= @discount_percent %>%</span><span>−<%= money(@items_total - @goods_total) %></span></div>
     <% end %>
-    <div class="sum-row total"><span>Товари:</span><span><%= money(@items_total * (100 - @discount_percent) / 100) %></span></div>
-    <p class="muted small">+ вартість обраної доставки</p>
+    <div class="sum-row"><span>Товари:</span><span><%= money(@goods_total) %></span></div>
+    <% selected = @order.delivery_method %>
+    <% delivery_cost = selected ? selected.cost_for(@goods_total) : 0 %>
+    <div class="sum-row"><span>Доставка:</span>
+      <span data-checkout-target="deliveryCost"><%= delivery_cost.zero? ? "безкоштовно" : money(delivery_cost) %></span></div>
+    <div class="sum-row total"><span>До сплати:</span>
+      <span data-checkout-target="total"><%= money(@goods_total + delivery_cost) %></span></div>
     <%= f.submit "Підтвердити замовлення", class: "btn btn-accent btn-block" %>
   </aside>
 <% end %>

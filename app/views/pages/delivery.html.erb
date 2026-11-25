@@ -4,8 +4,9 @@
   <h1>Доставка і оплата</h1>
   <h3>Доставка</h3>
   <ul>
-    <% Order::DELIVERY.each do |method, cost| %>
-      <li><b><%= method %></b> — <%= cost.zero? ? "безкоштовно" : money(cost) %></li>
+    <% @delivery_methods.each do |method| %>
+      <li><b><%= method.name %></b> — <%= delivery_price_label(method) %>
+        <% if method.description.present? %><br><span class="muted"><%= method.description %></span><% end %></li>
     <% end %>
   </ul>
   <h3>Оплата</h3>

@@ -1,0 +1,56 @@
+<%# Власний код: сторінка «Контакти» — реквізити магазину, карта і форма зворотного зв'язку (FR-060) %>
+<% content_for :title, "Контакти" %>
+<h1>Контакти і зворотний зв'язок</h1>
+
+<div class="contact-grid">
+  <section class="card contact-info">
+    <h3>Магазин «СантехДім»</h3>
+    <p><b>Телефон:</b> <a href="tel:+380671234567">+380 (67) 123-45-67</a><br>
+       <b>Email:</b> <a href="mailto:info@santehdim.ua">info@santehdim.ua</a><br>
+       <b>Адреса:</b> м. Івано-Франківськ, вул. Карпатська, 15</p>
+    <p><b>Графік роботи:</b><br>
+       Пн–Пт: 9:00–19:00<br>
+       Сб: 10:00–16:00<br>
+       Нд: вихідний</p>
+    <p class="muted small">На звернення відповідаємо протягом робочого дня. Питання щодо доставки й оплати —
+       також на сторінці <%= link_to "«Доставка і оплата»", delivery_path %>.</p>
+    <div class="contact-map">
+      <iframe title="Магазин на карті" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+              src="https://www.google.com/maps?q=<%= ERB::Util.url_encode("Івано-Франківськ, вул. Карпатська, 15") %>&output=embed"></iframe>
+    </div>
+  </section>
+
+  <section class="card">
+    <h3>Напишіть нам</h3>
+    <%= render "shared/errors", record: @message %>
+    <%= form_with model: @message, url: contacts_path, class: "form" do |f| %>
+      <div class="form-grid">
+        <div>
+          <%= f.label :name, "Ім'я" %>
+          <%= f.text_field :name, required: true, maxlength: 100 %>
+        </div>
+        <div>
+          <%= f.label :phone, "Телефон (необов'язково)" %>
+          <%= f.telephone_field :phone, placeholder: "+380XXXXXXXXX" %>
+        </div>
+      </div>
+      <%= f.label :email, "Email для відповіді" %>
+      <%= f.email_field :email, required: true %>
+      <%= f.label :subject, "Тема" %>
+      <%= f.select :subject, ContactMessage::SUBJECTS, { include_blank: "Оберіть тему" }, required: true %>
+      <%= f.label :body, "Повідомлення" %>
+      <%= f.text_area :body, rows: 6, required: true, minlength: 10, maxlength: 3000 %>
+
+      <%# Пастка для спам-ботів: поле приховане від людей і від екранних читалок %>
+      <div class="hp-field" aria-hidden="true">
+        <label for="website">Ваш сайт</label>
+        <%= text_field_tag :website, nil, tabindex: -1, autocomplete: "off" %>
+      </div>
+
+      <%= f.submit "Надіслати", class: "btn btn-primary" %>
+      <% unless logged_in? %>
+        <p class="muted small"><%= link_to "Увійдіть", login_path %>, щоб бачити свої звернення та відповіді в особистому кабінеті.</p>
+      <% end %>
+    <% end %>
+  </section>
+</div>

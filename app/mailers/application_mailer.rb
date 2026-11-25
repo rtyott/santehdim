@@ -1,4 +1,5 @@
 class ApplicationMailer < ActionMailer::Base
-  default from: "from@example.com"
+  # Власний код: адреса відправника листів магазину
+  default from: "СантехДім <info@santehdim.ua>"
   layout "mailer"
 end

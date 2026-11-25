@@ -218,6 +218,28 @@ h1 { font-size: 1.6rem; margin: 0 0 16px; }
 .role-customer { background: #e3f2fd; color: var(--blue); }
 .role-help { background: #f7f9fc; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font-size: .85rem; margin-top: 14px; }
 
+/* ---------- Контакти і звернення (FR-060..FR-064) ---------- */
+.contact-grid { display: grid; grid-template-columns: 1fr 1.4fr; gap: 20px; align-items: start; }
+.contact-info a { color: var(--blue); }
+.contact-map { margin-top: 12px; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); }
+.contact-map iframe { display: block; width: 100%; height: 240px; border: 0; }
+.hp-field { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.section-gap { margin-top: 24px; }
+.message-item { border-top: 1px solid var(--border); padding: 10px 0; }
+.message-item p { margin: 6px 0; }
+.message-body { background: #f7f9fc; border-radius: 8px; padding: 4px 14px; margin-bottom: 14px; }
+.message-reply { background: #e6f4ea; border-radius: 8px; padding: 4px 12px; }
+.message-reply p { margin: 6px 0; }
+
+/* ---------- Доставка (FR-070..FR-072) ---------- */
+[hidden] { display: none !important; }
+.d-block { display: block; }
+.delivery-option { display: block; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; margin: 6px 0; cursor: pointer; }
+.delivery-option:has(input:checked) { border-color: var(--blue); background: #f3f8fe; }
+.delivery-option .small { margin: 2px 0 0 24px; }
+.free-delivery-hint { background: #e6f4ea; color: var(--green); border-radius: 8px; padding: 6px 10px; }
+.status-form input[type=text] { padding: 6px; border: 1px solid var(--border); border-radius: 6px; }
+
 /* ---------- Підвал ---------- */
 .site-footer { background: #263238; color: #cfd8dc; padding: 28px 0 14px; }
 .site-footer h4 { color: #fff; margin: 0 0 8px; }
@@ -227,7 +249,7 @@ h1 { font-size: 1.6rem; margin: 0 0 16px; }
 
 /* ---------- Мобільна версія (UI-012) ---------- */
 @media (max-width: 900px) {
-  .with-sidebar, .cart-layout, .checkout, .account-grid, .product-page { grid-template-columns: 1fr; }
+  .with-sidebar, .cart-layout, .checkout, .account-grid, .product-page, .contact-grid { grid-template-columns: 1fr; }
   .sidebar { display: none; }
   .sidebar-button { display: flex; align-items: center; gap: 8px; background: var(--blue); color: #fff; padding: 10px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; }
   .sidebar-toggle:checked ~ .sidebar { display: block; }

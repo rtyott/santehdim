@@ -1,14 +1,23 @@
-# Власний код: тестові дані — категорії, товари, користувачі, замовлення, відгуки
+# Власний код: тестові дані — доставка, категорії, товари, користувачі, замовлення, відгуки, звернення
 # Запуск: bin/rails db:seed (повторний запуск очищає й заповнює базу заново)
 
 Product.find_each { |product| product.images.purge }
+ContactMessage.delete_all
 Review.delete_all
 OrderItem.delete_all
 Order.delete_all
+DeliveryMethod.delete_all
 Product.delete_all
 Category.where.not(parent_id: nil).delete_all
 Category.delete_all
 User.delete_all
+
+pickup = DeliveryMethod.create!(name: "Самовивіз", kind: "pickup", price: 0, position: 1,
+                                description: "Безкоштовно з магазину в Івано-Франківську, вул. Карпатська, 15.")
+nova_poshta = DeliveryMethod.create!(name: "Нова пошта", kind: "nova_poshta", price: 80, free_from: 3000, position: 2,
+                                     description: "У відділення або поштомат по всій Україні за 1–3 дні.")
+DeliveryMethod.create!(name: "Кур'єр", kind: "courier", price: 150, position: 3,
+                       description: "Кур'єром за адресою по Івано-Франківську в день замовлення.")
 
 def category(name, parent: nil, position: 0)
   Category.create!(name: name, parent: parent, position: position)
@@ -89,15 +98,16 @@ User.create!(name: "Олег Бондар", email: "oleg@example.com", phone: "+
              password: "oleg12345", role: "customer", blocked: true)
 
 order = Order.new(user: buyer, name: buyer.name, email: buyer.email, phone: buyer.phone,
-                  delivery_method: "Нова пошта", payment_method: "При отриманні",
-                  address: "Івано-Франківськ, відділення №5", status: "Виконано")
+                  delivery_method: nova_poshta, city: "Івано-Франківськ",
+                  warehouse: "Відділення №5 (до 30 кг): вул. Василіянок, 48", payment_method: "При отриманні",
+                  status: "Виконано", ttn: "20451234567890")
 order.order_items.build(product: created[0], quantity: 1, price: created[0].price)
 order.order_items.build(product: created[4], quantity: 1, price: created[4].price)
 order.calculate_total
 order.save!
 
 order2 = Order.new(user: buyer, name: buyer.name, email: buyer.email, phone: buyer.phone,
-                   delivery_method: "Самовивіз", payment_method: "Картка онлайн", status: "Нове")
+                   delivery_method: pickup, payment_method: "Картка онлайн", status: "Нове")
 order2.order_items.build(product: created[11], quantity: 2, price: created[11].price)
 order2.calculate_total
 order2.save!
@@ -109,7 +119,15 @@ Review.create!(product: created[4], user: buyer, rating: 4, approved: true,
 Review.create!(product: created[11], user: buyer, rating: 5, approved: false,
                body: "Зручна лійка, тиск хороший.")
 
+ContactMessage.create!(name: "Петро Іваненко", email: "petro@example.com", phone: "+380671112233",
+                       subject: "Питання про товар", status: "Нове",
+                       body: "Товар: #{created[10].name} (арт. #{created[10].sku})\n\nЧи підійде ця душова система для тиску 2 бар?")
+ContactMessage.create!(user: buyer, name: buyer.name, email: buyer.email, subject: "Замовлення та доставка",
+                       status: "Закрито", replied_at: 1.day.ago,
+                       body: "Підкажіть, будь ласка, коли відправите замовлення №#{order2.id}?",
+                       admin_reply: "Добрий день! Замовлення буде готове до самовивозу завтра після 12:00.")
+
 puts "Створено: #{Category.count} категорій, #{Product.count} товарів, #{User.count} користувачі, " \
-     "#{Order.count} замовлення, #{Review.count} відгуки"
+     "#{DeliveryMethod.count} способи доставки, #{Order.count} замовлення, #{Review.count} відгуки, #{ContactMessage.count} звернення"
 puts "Товарів з фото: #{Product.joins(:images_attachments).distinct.count} з #{Product.count}"
 puts "Адміністратор: #{admin.email} / admin12345"

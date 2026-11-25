@@ -9,6 +9,7 @@ module Admin
       @products_count = Product.count
       @users_count = User.count
       @pending_reviews = Review.pending.count
+      @new_messages = ContactMessage.unanswered.count
       @low_stock = Product.where("stock < 3").order(:stock).limit(5)
       sold = OrderItem.joins(:order).where.not(orders: { status: "Скасовано" })
                       .group(:product_id).sum(:quantity)

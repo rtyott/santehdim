@@ -43,8 +43,19 @@ module ApplicationHelper
   def status_class(status)
     {
       "Нове" => "st-new", "Оплачено" => "st-paid", "В обробці" => "st-work",
-      "Відправлено" => "st-sent", "Виконано" => "st-done", "Скасовано" => "st-cancel"
+      "Відправлено" => "st-sent", "Виконано" => "st-done", "Скасовано" => "st-cancel",
+      "Закрито" => "st-done" # статус звернення; «Нове» і «В роботі» спільні із замовленнями
     }.fetch(status, "")
+  end
+
+  # Ціна доставки для показу: «80,00 грн, безкоштовно від 3 000,00 грн» або «безкоштовно» (FR-071)
+  def delivery_price_label(method, goods_total = nil)
+    cost = goods_total ? method.cost_for(goods_total) : method.price
+    return "безкоштовно" if cost.zero?
+
+    label = money(cost)
+    label += ", безкоштовно від #{money(method.free_from)}" if method.free_from.present?
+    label
   end
 
   # Список категорій з відступами для випадаючого списку в адмінці

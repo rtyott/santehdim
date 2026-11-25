@@ -4,9 +4,12 @@ buyer_order:
   name: Іван Петренко
   email: buyer@test.ua
   phone: "+380501112233"
-  delivery_method: Нова пошта
+  delivery_method: nova_poshta
+  delivery_name: Нова пошта
+  delivery_cost: 0
+  city: Івано-Франківськ
+  warehouse: Відділення №5
   payment_method: При отриманні
-  address: Івано-Франківськ, відділення №5
   status: Виконано
   discount: 0
-  total: 3979
+  total: 3899

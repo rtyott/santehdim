@@ -7,6 +7,8 @@ uk:
       order: "Замовлення"
       review: "Відгук"
       category: "Категорія"
+      contact_message: "Звернення"
+      delivery_method: "Спосіб доставки"
     attributes:
       user:
         name: "Ім'я"
@@ -29,9 +31,26 @@ uk:
         delivery_method: "Спосіб доставки"
         payment_method: "Спосіб оплати"
         status: "Статус"
+        city: "Населений пункт"
+        warehouse: "Відділення"
+        ttn: "Номер накладної"
+      delivery_method:
+        name: "Назва"
+        kind: "Тип"
+        price: "Вартість"
+        free_from: "Сума для безкоштовної доставки"
+        position: "Порядок"
       review:
         rating: "Оцінка"
         body: "Текст відгуку"
+      contact_message:
+        name: "Ім'я"
+        email: "Email"
+        phone: "Телефон"
+        subject: "Тема"
+        body: "Повідомлення"
+        status: "Статус"
+        admin_reply: "Відповідь"
     errors:
       messages:
         record_invalid: "Помилки: %{errors}"

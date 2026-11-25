@@ -48,6 +48,13 @@ module ApplicationHelper
     }.fetch(status, "")
   end
 
+  # Посилання на відстеження посилки «Нової пошти». Адреса починається з фіксованого
+  # https://novaposhta.ua/, а номер накладної екранується — підставити javascript: неможливо
+  def tracking_link(order, text = order.ttn, **options)
+    url = "https://novaposhta.ua/tracking/?cargo_number=#{ERB::Util.url_encode(order.ttn)}"
+    link_to text, url, target: "_blank", rel: "noopener", **options
+  end
+
   # Ціна доставки для показу: «80,00 грн, безкоштовно від 3 000,00 грн» або «безкоштовно» (FR-071)
   def delivery_price_label(method, goods_total = nil)
     cost = goods_total ? method.cost_for(goods_total) : method.price

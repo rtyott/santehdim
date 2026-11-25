@@ -6,7 +6,7 @@
 <% elsif @order.status == "Відправлено" %>
   <p>Замовлення в дорозі (<%= @order.delivery_name %> — <%= @order.delivery_address %>).</p>
   <% if @order.ttn.present? %>
-    <p>Номер накладної: <%= link_to @order.ttn, @order.tracking_url %></p>
+    <p>Номер накладної: <%= tracking_link(@order) %></p>
   <% end %>
 <% elsif @order.status == "Виконано" %>
   <p>Дякуємо за покупку! Будемо раді вашому відгуку про товари на сайті.</p>

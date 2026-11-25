@@ -78,9 +78,12 @@ module Admin
       user.admin? && User.where(role: "admin").count == 1
     end
 
-    # Порожній пароль у формі редагування означає «залишити поточний»
+    # Порожній пароль у формі редагування означає «залишити поточний».
+    # Роль приймається лише зі списку User::ROLES, а не будь-яке значення з форми
     def user_params
-      permitted = params.require(:user).permit(:name, :email, :phone, :role, :password, :password_confirmation)
+      permitted = params.require(:user).permit(:name, :email, :phone, :password, :password_confirmation)
+      role = params.dig(:user, :role).to_s
+      permitted[:role] = role if User::ROLES.include?(role)
       if permitted[:password].blank?
         permitted.delete(:password)
         permitted.delete(:password_confirmation)

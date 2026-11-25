@@ -1,0 +1,10 @@
+<%# Власний код: лист клієнту з відповіддю магазину %>
+<p>Вітаємо, <%= @message.name %>!</p>
+<p>Дякуємо за звернення до інтернет-магазину «СантехДім». Відповідь на ваше питання:</p>
+<blockquote style="border-left: 3px solid #2e7d32; margin: 0; padding: 6px 12px; background: #f3faf4;">
+  <%= simple_format(@message.admin_reply) %>
+</blockquote>
+<p style="color: #607d8b; font-size: 13px;">Ваше звернення від <%= @message.created_at.strftime("%d.%m.%Y") %>
+  («<%= @message.subject %>»):<br><%= truncate(@message.body, length: 300) %></p>
+<p>Якщо залишилися питання, просто дайте відповідь на цей лист або <%= link_to "напишіть нам знову", contacts_url %>.<br>
+   З повагою, команда «СантехДім», +380 (67) 123-45-67</p>

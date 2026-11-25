@@ -35,9 +35,21 @@ Rails.application.routes.draw do
   get "delivery", to: "pages#delivery"
   get "privacy",  to: "pages#privacy"
 
+  # Підказки «Нової пошти» для форми оформлення (JSON)
+  get "delivery/cities",     to: "delivery_lookups#cities",     as: :delivery_cities
+  get "delivery/warehouses", to: "delivery_lookups#warehouses", as: :delivery_warehouses
+
+  # Зворотний зв'язок
+  get  "contacts", to: "contacts#new", as: :contacts
+  post "contacts", to: "contacts#create"
+
   # Адмін-панель /admin
   namespace :admin do
     root "dashboard#index"
+    resources :delivery_methods, except: :show # способи доставки
+    resources :messages, only: [ :index, :show, :update ] do # звернення зворотного зв'язку
+      member { post :reply }
+    end
     resources :products, except: :show do
       member { delete "images/:image_id", action: :remove_image, as: :remove_image }
     end

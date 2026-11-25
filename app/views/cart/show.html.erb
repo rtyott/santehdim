@@ -39,6 +39,13 @@
         <div class="sum-row discount"><span>Знижка <%= @discount_percent %>%:</span><span>−<%= money(@discount) %></span></div>
       <% end %>
       <div class="sum-row total"><span>Разом:</span><span><%= money(@items_total - @discount) %></span></div>
+      <% goods_total = @items_total - @discount %>
+      <% if @free_delivery && goods_total < @free_delivery.free_from %>
+        <p class="free-delivery-hint small">До безкоштовної доставки («<%= @free_delivery.name %>») бракує
+          <b><%= money(@free_delivery.free_from - goods_total) %></b></p>
+      <% elsif @free_delivery %>
+        <p class="free-delivery-hint small">Доставка «<%= @free_delivery.name %>» — безкоштовно!</p>
+      <% end %>
       <p class="muted small">Вартість доставки буде розрахована під час оформлення.</p>
       <%= link_to "Оформити замовлення", new_order_path, class: "btn btn-accent btn-block" %>
     </aside>

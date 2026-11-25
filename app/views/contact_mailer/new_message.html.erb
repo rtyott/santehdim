@@ -1,0 +1,9 @@
+<%# Власний код: лист персоналу про нове звернення %>
+<h2>Нове звернення №<%= @message.id %></h2>
+<p><b>Тема:</b> <%= @message.subject %><br>
+   <b>Від:</b> <%= @message.name %> (<%= @message.email %><%= ", #{@message.phone}" if @message.phone.present? %>)<br>
+   <b>Дата:</b> <%= @message.created_at.strftime("%d.%m.%Y %H:%M") %></p>
+<blockquote style="border-left: 3px solid #1565c0; margin: 0; padding: 6px 12px; background: #f5f8fc;">
+  <%= simple_format(@message.body) %>
+</blockquote>
+<p><%= link_to "Відповісти в адмін-панелі", admin_message_url(@message) %></p>

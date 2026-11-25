@@ -6,13 +6,20 @@
   <section class="card">
     <h3>Покупець</h3>
     <p><%= @order.name %><br><%= @order.phone %><br><%= @order.email %></p>
-    <p><b>Доставка:</b> <%= @order.delivery_method %>, <%= @order.address.presence || "самовивіз" %><br>
+    <p><b>Доставка:</b> <%= @order.delivery_name %> — <%= @order.delivery_address %><br>
        <b>Оплата:</b> <%= @order.payment_method %></p>
     <% if @order.comment.present? %><p><b>Коментар:</b> <%= @order.comment %></p><% end %>
     <%= form_with model: [:admin, @order], class: "status-form" do |f| %>
       <%= f.label :status, "Статус" %>
       <%= f.select :status, Order::STATUSES %>
-      <%= f.submit "Змінити статус", class: "btn btn-primary btn-sm" %>
+      <% if @order.delivery_method&.nova_poshta? %>
+        <%= f.label :ttn, "ТТН" %>
+        <%= f.text_field :ttn, placeholder: "14 цифр", size: 16, inputmode: "numeric", maxlength: 14 %>
+      <% end %>
+      <%= f.submit "Зберегти", class: "btn btn-primary btn-sm" %>
+    <% end %>
+    <% if @order.ttn.present? %>
+      <p class="small"><%= link_to "Відстежити посилку #{@order.ttn}", @order.tracking_url, target: "_blank", rel: "noopener" %></p>
     <% end %>
   </section>
   <section class="card">
@@ -24,7 +31,7 @@
       <% if @order.discount > 0 %>
         <tr><td colspan="2">Знижка</td><td>−<%= money(@order.discount) %></td></tr>
       <% end %>
-      <tr><td colspan="2">Доставка</td><td><%= money(@order.delivery_cost) %></td></tr>
+      <tr><td colspan="2">Доставка (<%= @order.delivery_name %>)</td><td><%= money(@order.delivery_cost) %></td></tr>
       <tr class="total-row"><td colspan="2">Разом</td><td><%= money(@order.total) %></td></tr>
     </table>
   </section>

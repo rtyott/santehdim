@@ -1,0 +1,32 @@
+<%# Власний код: способи доставки в адмінці (FR-070) %>
+<% content_for :title, "Доставка" %>
+<%= render "admin/shared/nav" %>
+<div class="toolbar">
+  <h1>Способи доставки</h1>
+  <%= link_to "+ Додати спосіб", new_admin_delivery_method_path, class: "btn btn-primary" %>
+</div>
+<table class="table admin-table">
+  <thead><tr><th>№</th><th>Назва</th><th>Тип</th><th>Вартість</th><th>Безкоштовно від</th><th>Замовлень</th><th>Статус</th><th></th></tr></thead>
+  <tbody>
+    <% @delivery_methods.each do |method| %>
+      <tr class="<%= 'row-hidden' unless method.active? %>">
+        <td><%= method.position %></td>
+        <td><b><%= method.name %></b><% if method.description.present? %><br><span class="muted small"><%= truncate(method.description, length: 70) %></span><% end %></td>
+        <td><%= method.kind_name %></td>
+        <td><%= method.price.zero? ? "безкоштовно" : money(method.price) %></td>
+        <td><%= method.free_from ? money(method.free_from) : "—" %></td>
+        <td><%= @orders_count.fetch(method.id, 0) %></td>
+        <td><%= method.active? ? "Увімкнено" : "Вимкнено" %></td>
+        <td class="card-actions">
+          <%= link_to "Редагувати", edit_admin_delivery_method_path(method), class: "btn btn-light btn-sm" %>
+          <% if method.active? || @orders_count.fetch(method.id, 0).zero? %>
+            <%= button_to @orders_count.fetch(method.id, 0).zero? ? "Видалити" : "Вимкнути", admin_delivery_method_path(method),
+                          method: :delete, class: "btn btn-danger btn-sm" %>
+          <% end %>
+        </td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
+<p class="muted small">Покупці бачать лише увімкнені способи, у порядку зростання номера. Спосіб, яким уже доставляли
+  замовлення, не видаляється, а вимикається — так історія замовлень лишається повною.</p>

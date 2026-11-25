@@ -6,6 +6,7 @@ class User < ApplicationRecord
   has_secure_password # bcrypt-хеш пароля (NFR-002)
   has_many :orders, dependent: :nullify
   has_many :reviews, dependent: :destroy
+  has_many :contact_messages, dependent: :nullify # звернення лишаються після видалення користувача
 
   before_validation { self.email = email.to_s.strip.downcase }
 

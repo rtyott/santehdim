@@ -1,0 +1,18 @@
+# Власний код: звернення — нове від гостя і закрите з відповіддю від покупця
+guest_question:
+  name: Петро Іваненко
+  email: petro@test.ua
+  phone: "+380671112233"
+  subject: Питання про товар
+  body: Чи підійде змішувач Grohe до мийки з одним отвором?
+  status: Нове
+
+buyer_answered:
+  user: buyer
+  name: Іван Петренко
+  email: buyer@test.ua
+  subject: Замовлення та доставка
+  body: Коли відправите моє замовлення?
+  status: Закрито
+  admin_reply: Замовлення відправлено сьогодні, номер накладної надішлемо SMS.
+  replied_at: <%= 1.day.ago.to_fs(:db) %>

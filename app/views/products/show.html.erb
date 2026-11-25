@@ -87,7 +87,11 @@
     <% end %>
     <% if @reviews.empty? %><p class="muted">Відгуків ще немає.</p><% end %>
 
-    <% if logged_in? %>
+    <% if @own_review %>
+      <p class="muted">Ви вже залишили відгук на цей товар<%= " — він з'явиться після модерації" unless @own_review.approved %>.</p>
+    <% elsif logged_in? && !@can_review %>
+      <p class="muted">Залишити відгук можна після покупки цього товару.</p>
+    <% elsif logged_in? %>
       <h4>Залишити відгук</h4>
       <%= form_with model: [@product, @review], class: "form review-form" do |f| %>
         <%= f.label :rating, "Оцінка" %>

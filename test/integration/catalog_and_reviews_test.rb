@@ -36,6 +36,7 @@ class CatalogAndReviewsTest < ActionDispatch::IntegrationTest
     get product_path(products(:mixer))
     assert_response :success
     assert_match reviews(:approved_review).body, response.body
+    get product_path(products(:sink))
     assert_no_match reviews(:pending_review).body, response.body
   end
 
@@ -52,11 +53,32 @@ class CatalogAndReviewsTest < ActionDispatch::IntegrationTest
   end
 
   test "покупець залишає відгук, і він потрапляє на модерацію" do
-    sign_in_as users(:buyer)
+    sign_in_as users(:newcomer)
+    get product_path(products(:out_of_stock))
+    assert_select "form.review-form"
     assert_difference "Review.count", 1 do
-      post product_reviews_path(products(:mixer)), params: { review: { rating: 4, body: "Працює добре" } }
+      post product_reviews_path(products(:out_of_stock)), params: { review: { rating: 4, body: "Працює добре" } }
     end
     assert_not Review.find_by!(body: "Працює добре").approved
+  end
+
+  test "другий відгук на той самий товар не приймається" do
+    sign_in_as users(:buyer)
+    get product_path(products(:mixer))
+    assert_select "form.review-form", count: 0
+    assert_match "Ви вже залишили відгук", response.body
+
+    assert_no_difference "Review.count" do
+      post product_reviews_path(products(:mixer)), params: { review: { rating: 1, body: "Передумав" } }
+    end
+    assert_match "Ви вже залишили відгук", flash[:alert]
+  end
+
+  test "хто не купував товар, бачить пояснення замість форми відгуку" do
+    sign_in_as users(:newcomer)
+    get product_path(products(:mixer))
+    assert_select "form.review-form", count: 0
+    assert_match "після покупки", response.body
   end
 
   test "відгук на некуплений товар не приймається" do

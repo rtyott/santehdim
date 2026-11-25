@@ -56,6 +56,7 @@ Rails.application.routes.draw do
   # Адмін-панель /admin
   namespace :admin do
     root "dashboard#index"
+    resources :categories, except: :show # дерево категорій
     resources :delivery_methods, except: :show # способи доставки
     resources :messages, only: [ :index, :show, :update ] do # звернення зворотного зв'язку
       member { post :reply }

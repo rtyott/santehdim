@@ -12,7 +12,7 @@ class CartController < ApplicationController
   def add
     product = Product.visible.find(params[:product_id])
     key = product.id.to_s
-    quantity = cart[key].to_i + [params[:quantity].to_i, 1].max
+    quantity = cart[key].to_i + [ params[:quantity].to_i, 1 ].max
 
     if quantity > product.stock
       return redirect_back fallback_location: product_path(product),

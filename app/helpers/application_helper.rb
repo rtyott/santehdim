@@ -50,7 +50,7 @@ module ApplicationHelper
   # Список категорій з відступами для випадаючого списку в адмінці
   def category_options(categories = Category.roots.includes(children: :children), depth = 0)
     categories.flat_map do |c|
-      [["#{'— ' * depth}#{c.name}", c.id]] + category_options(c.children, depth + 1)
+      [ [ "#{'— ' * depth}#{c.name}", c.id ] ] + category_options(c.children, depth + 1)
     end
   end
 end

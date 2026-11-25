@@ -1,0 +1,6 @@
+# Власний код: позиція замовлення buyer_order
+buyer_mixer:
+  order: buyer_order
+  product: mixer
+  quantity: 1
+  price: 3899

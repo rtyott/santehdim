@@ -1,0 +1,52 @@
+# Власний код: тестові товари
+# Фікстури записуються в БД без колбеків моделі, тому search_text задано вручну (у нижньому регістрі)
+mixer:
+  category: kitchen
+  name: Змішувач для кухні Grohe Eurosmart
+  sku: GR-33281
+  brand: Grohe
+  material: Латунь
+  color: Хром
+  description: Одноважільний змішувач з поворотним виливом.
+  price: 3899
+  stock: 5
+  featured: true
+  hidden: false
+  search_text: змішувач для кухні grohe eurosmart gr-33281 grohe одноважільний змішувач з поворотним виливом.
+
+sink:
+  category: sinks
+  name: Раковина Cersanit Moduo 60
+  sku: CS-MD60
+  brand: Cersanit
+  material: Кераміка
+  color: Білий
+  price: 1890
+  stock: 2
+  featured: false
+  hidden: false
+  search_text: раковина cersanit moduo 60 cs-md60 cersanit
+
+out_of_stock:
+  category: kitchen
+  name: Змішувач для умивальника Grohe BauEdge
+  sku: GR-23328
+  brand: Grohe
+  material: Латунь
+  color: Хром
+  price: 2450
+  stock: 0
+  featured: false
+  hidden: false
+  search_text: змішувач для умивальника grohe bauedge gr-23328 grohe
+
+hidden_product:
+  category: sinks
+  name: Прихована раковина
+  sku: HIDDEN-1
+  brand: Kolo
+  price: 1000
+  stock: 10
+  featured: false
+  hidden: true
+  search_text: прихована раковина hidden-1 kolo

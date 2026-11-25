@@ -5,7 +5,7 @@
   <section class="card">
     <h3>Профіль</h3>
     <p><b><%= current_user.name %></b><br><%= current_user.email %><br><%= current_user.phone %></p>
-    <p class="muted small">Роль: <%= current_user.role %></p>
+    <p class="muted small">Роль: <%= current_user.role_name %></p>
     <p><%= link_to "Обране (#{favorite_ids.size})", favorites_path %></p>
   </section>
 

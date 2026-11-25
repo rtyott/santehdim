@@ -14,7 +14,7 @@ module Admin
                       .group(:product_id).sum(:quantity)
       top_ids = sold.sort_by { |_, qty| -qty }.first(5)
       products = Product.where(id: top_ids.map(&:first)).index_by(&:id)
-      @top_products = top_ids.filter_map { |id, qty| [products[id], qty] if products[id] }
+      @top_products = top_ids.filter_map { |id, qty| [ products[id], qty ] if products[id] }
     end
   end
 end

@@ -3,7 +3,7 @@ Rails.application.routes.draw do
   root "home#index"
 
   # Каталог, пошук, картка товару, відгуки
-  resources :products, only: [:index, :show] do
+  resources :products, only: [ :index, :show ] do
     resources :reviews, only: :create
   end
 
@@ -15,7 +15,7 @@ Rails.application.routes.draw do
   post   "cart/promo",              to: "cart#apply_promo", as: :apply_promo
 
   # Оформлення замовлення
-  resources :orders, only: [:new, :create, :show] do
+  resources :orders, only: [ :new, :create, :show ] do
     member { post :repeat }
   end
 
@@ -41,8 +41,8 @@ Rails.application.routes.draw do
     resources :products, except: :show do
       member { delete "images/:image_id", action: :remove_image, as: :remove_image }
     end
-    resources :orders, only: [:index, :show, :update]
-    resources :reviews, only: [:index, :update, :destroy]
+    resources :orders, only: [ :index, :show, :update ]
+    resources :reviews, only: [ :index, :update, :destroy ]
     resources :users, except: :show do # лише для адміністратора
       member { patch :toggle_block }
     end

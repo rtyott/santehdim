@@ -22,6 +22,6 @@ class Category < ApplicationRecord
 
   # id категорії разом з усіма вкладеними, щоб показувати товари підкатегорій
   def self_and_descendant_ids
-    [id] + children.flat_map(&:self_and_descendant_ids)
+    [ id ] + children.flat_map(&:self_and_descendant_ids)
   end
 end

@@ -22,20 +22,20 @@ class ProductsController < ApplicationController
     scope = scope.where("stock > 0") if params[:in_stock] == "1"
 
     scope = case params[:sort]
-            when "price_asc"  then scope.order(price: :asc)
-            when "price_desc" then scope.order(price: :desc)
-            when "popular"    then scope.order(featured: :desc, id: :desc)
-            else scope.order(id: :desc) # новинки
-            end
+    when "price_asc"  then scope.order(price: :asc)
+    when "price_desc" then scope.order(price: :desc)
+    when "popular"    then scope.order(featured: :desc, id: :desc)
+    else scope.order(id: :desc) # новинки
+    end
 
     @total = scope.count
-    @pages = [(@total / PER_PAGE.to_f).ceil, 1].max
+    @pages = [ (@total / PER_PAGE.to_f).ceil, 1 ].max
     @page = params[:page].to_i.clamp(1, @pages)
     @products = scope.offset((@page - 1) * PER_PAGE).limit(PER_PAGE)
 
-    @brands = Product.visible.where.not(brand: [nil, ""]).distinct.order(:brand).pluck(:brand)
-    @materials = Product.visible.where.not(material: [nil, ""]).distinct.order(:material).pluck(:material)
-    @colors = Product.visible.where.not(color: [nil, ""]).distinct.order(:color).pluck(:color)
+    @brands = Product.visible.where.not(brand: [ nil, "" ]).distinct.order(:brand).pluck(:brand)
+    @materials = Product.visible.where.not(material: [ nil, "" ]).distinct.order(:material).pluck(:material)
+    @colors = Product.visible.where.not(color: [ nil, "" ]).distinct.order(:color).pluck(:color)
   end
 
   def show

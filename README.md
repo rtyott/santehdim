@@ -1,24 +1,71 @@
-# README
+# СантехДім — інтернет-магазин сантехніки
 
-This README would normally document whatever steps are necessary to get the
-application up and running.
+Курсова робота з дисципліни «Візуальні сервісно-орієнтовані рішення та фреймворки для їх реалізації»:
+розробка інтернет-магазину сантехніки за допомогою фреймворка Ruby on Rails.
 
-Things you may want to cover:
+## Можливості
 
-* Ruby version
+- **Реєстрація і вхід:** паролі зберігаються як bcrypt-хеш; є ролі «Покупець», «Менеджер» і «Адміністратор», а також блокування облікових записів.
+- **Каталог:** дерево категорій, пошук, фільтри за ціною, брендом, матеріалом, кольором і наявністю, сортування та пагінація.
+- **Картка товару:** галерея фото, характеристики, відгуки.
+- **Кошик:** перевірка залишків на складі та промокоди. **Оформлення замовлення** доступне й без реєстрації.
+- **Відгуки:** лише на куплені товари, з модерацією.
+- **Особистий кабінет:** історія замовлень, повторне замовлення, обране.
+- **Адмін-панель:** товари з фото, замовлення та статуси, модерація відгуків, користувачі та ролі, базова аналітика.
 
-* System dependencies
+## Технології
 
-* Configuration
+| | |
+|---|---|
+| Мова / фреймворк | Ruby 3.3.6, Ruby on Rails 8.1 |
+| База даних | SQLite |
+| Фронтенд | ERB, власні стилі CSS, Hotwire (Turbo, Stimulus), Importmap |
+| Файли | Active Storage (фото товарів) |
+| Тести | Minitest (модульні та інтеграційні тести) |
+| Якість коду | RuboCop (rails-omakase), Brakeman, bundler-audit, GitHub Actions |
 
-* Database creation
+## Запуск (Ubuntu / WSL)
 
-* Database initialization
+```bash
+git clone https://github.com/rtyott/santehdim.git
+cd santehdim
+bin/setup          # встановить геми, створить і заповнить базу, запустить сервер
+```
 
-* How to run the test suite
+Відкрийте http://localhost:3000. Надалі сервер запускається командою `bin/dev`.
 
-* Services (job queues, cache servers, search engines, etc.)
+Скинути базу до початкових даних можна командою `bin/rails db:seed`.
 
-* Deployment instructions
+### Демо-облікові записи
 
-* ...
+| Роль | Email | Пароль |
+|---|---|---|
+| Адміністратор | admin@santehdim.ua | admin12345 |
+| Менеджер | manager@santehdim.ua | manager12345 |
+| Покупець | buyer@santehdim.ua | buyer12345 |
+
+Промокод у кошику: `SANTEH10` (знижка 10%).
+
+### Фото товарів
+
+Покладіть файли в `db/seeds/images/` з назвами за артикулом товару (`GR-33281.jpg`, `GR-33281-2.jpg`)
+і виконайте `bin/rails db:seed`. Список артикулів є в `db/seeds/images/README.txt`.
+
+## Тести і перевірки
+
+```bash
+bin/rails test       # модульні та інтеграційні тести
+bin/rubocop          # стиль коду
+bin/brakeman         # статичний аналіз безпеки
+bin/ci               # усі перевірки разом, як на GitHub Actions
+```
+
+## Структура
+
+```
+app/models/        — моделі: Category, Product, User, Order, OrderItem, Review
+app/controllers/   — вітрина, кошик, замовлення, кабінет; admin/ — адмін-панель
+app/views/         — шаблони ERB; shared/ — спільні частини (картка товару, бічна панель)
+db/migrate/        — міграції бази даних; db/seeds.rb — тестові дані
+test/              — фікстури, модульні (models/) та інтеграційні (integration/) тести
+```

@@ -1,0 +1,40 @@
+# Власний код: тестові користувачі. Пароль у всіх: password123
+<% digest = BCrypt::Password.create("password123", cost: BCrypt::Engine::MIN_COST) %>
+admin:
+  name: Адміністратор
+  email: admin@test.ua
+  phone: "+380671234567"
+  password_digest: <%= digest %>
+  role: admin
+  blocked: false
+
+manager:
+  name: Менеджер Олена
+  email: manager@test.ua
+  phone: "+380671234568"
+  password_digest: <%= digest %>
+  role: manager
+  blocked: false
+
+buyer:
+  name: Іван Петренко
+  email: buyer@test.ua
+  phone: "+380501112233"
+  password_digest: <%= digest %>
+  role: customer
+  blocked: false
+
+newcomer:
+  name: Марія Коваль
+  email: maria@test.ua
+  phone: "+380631234567"
+  password_digest: <%= digest %>
+  role: customer
+  blocked: false
+
+blocked:
+  name: Олег Бондар
+  email: oleg@test.ua
+  password_digest: <%= digest %>
+  role: customer
+  blocked: true

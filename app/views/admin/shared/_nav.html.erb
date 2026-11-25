@@ -4,7 +4,10 @@
   <%= link_to "Огляд", admin_root_path %>
   <%= link_to "Товари", admin_products_path %>
   <%= link_to "Замовлення", admin_orders_path %>
+  <%= link_to "Доставка", admin_delivery_methods_path %>
   <%= link_to "Відгуки", admin_reviews_path %>
+  <% new_messages = ContactMessage.unanswered.count %>
+  <%= link_to admin_messages_path do %>Звернення<% if new_messages > 0 %> <span class="badge"><%= new_messages %></span><% end %><% end %>
   <% if admin? %><%= link_to "Користувачі", admin_users_path %><% end %>
   <%= link_to "← На сайт", root_path %>
 </nav>

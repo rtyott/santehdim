@@ -21,7 +21,8 @@
               <td><%= order.created_at.strftime("%d.%m.%Y") %></td>
               <td><%= order.order_items.sum(&:quantity) %> шт.</td>
               <td><%= money(order.total) %></td>
-              <td><span class="status <%= status_class(order.status) %>"><%= order.status %></span></td>
+              <td><span class="status <%= status_class(order.status) %>"><%= order.status %></span>
+                <% if order.ttn.present? %><br><%= link_to "ТТН #{order.ttn}", order.tracking_url, target: "_blank", rel: "noopener", class: "small" %><% end %></td>
               <td><%= button_to "Повторити", repeat_order_path(order), class: "btn btn-light btn-sm" %></td>
             </tr>
           <% end %>
@@ -30,5 +31,22 @@
     <% else %>
       <p class="muted">Ви ще нічого не замовляли.</p>
     <% end %>
+
+    <h3 class="section-gap">Мої звернення</h3>
+    <% if @messages.any? %>
+      <% @messages.each do |message| %>
+        <div class="message-item">
+          <div><b><%= message.subject %></b> · <span class="muted small"><%= message.created_at.strftime("%d.%m.%Y") %></span>
+            <span class="status <%= status_class(message.status) %>"><%= message.status %></span></div>
+          <p class="small"><%= truncate(message.body, length: 200) %></p>
+          <% if message.answered? %>
+            <div class="message-reply small"><b>Відповідь магазину:</b> <%= simple_format(message.admin_reply) %></div>
+          <% end %>
+        </div>
+      <% end %>
+    <% else %>
+      <p class="muted">Звернень ще немає.</p>
+    <% end %>
+    <p><%= link_to "Написати в підтримку", contacts_path, class: "btn btn-light btn-sm" %></p>
   </section>
 </div>

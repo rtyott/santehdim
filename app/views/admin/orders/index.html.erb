@@ -17,7 +17,7 @@
         <td><%= order.created_at.strftime("%d.%m.%Y %H:%M") %></td>
         <td><%= order.name %><%= " (гість)" unless order.user_id %></td>
         <td><%= order.phone %></td>
-        <td><%= order.delivery_method %></td>
+        <td><%= order.delivery_name %></td>
         <td><%= money(order.total) %></td>
         <td><span class="status <%= status_class(order.status) %>"><%= order.status %></span></td>
       </tr>

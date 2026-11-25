@@ -10,6 +10,7 @@
   <% end %>
   <div class="stat"><span><%= @products_count %></span>товарів</div>
   <div class="stat"><span><%= @pending_reviews %></span>відгуків на модерації</div>
+  <div class="stat"><span><%= link_to @new_messages, admin_messages_path(status: "Нове") %></span>нових звернень</div>
 </div>
 <div class="account-grid">
   <% if admin? %>

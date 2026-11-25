@@ -52,12 +52,14 @@
         </div>
         <div>
           <h4>Контакти</h4>
-          <p>Телефон: +380 (67) 123-45-67<br>Email: info@santehdim.ua<br>Адреса: м. Івано-Франківськ, вул. Карпатська, 15</p>
+          <p>Телефон: +380 (67) 123-45-67<br>Email: info@santehdim.ua<br>Адреса: м. Івано-Франківськ, вул. Карпатська, 15<br>
+             <%= link_to "Написати нам", contacts_path %></p>
         </div>
         <div>
           <h4>Покупцям</h4>
           <p><%= link_to "Доставка і оплата", delivery_path %><br>
              <%= link_to "Політика конфіденційності", privacy_path %><br>
+             <%= link_to "Контакти і зворотний зв'язок", contacts_path %><br>
              <%= link_to "Каталог товарів", products_path %></p>
         </div>
       </div>

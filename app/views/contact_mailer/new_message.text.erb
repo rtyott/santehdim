@@ -1,0 +1,9 @@
+Нове звернення №<%= @message.id %>
+
+Тема: <%= @message.subject %>
+Від: <%= @message.name %> (<%= @message.email %><%= ", #{@message.phone}" if @message.phone.present? %>)
+Дата: <%= @message.created_at.strftime("%d.%m.%Y %H:%M") %>
+
+<%= @message.body %>
+
+Відповісти в адмін-панелі: <%= admin_message_url(@message) %>

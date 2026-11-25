@@ -2,8 +2,8 @@
 module Admin
   class UsersController < BaseController
     before_action :require_admin
-    before_action :set_user, only: [:edit, :update, :destroy, :toggle_block]
-    before_action :protect_self, only: [:destroy, :toggle_block]
+    before_action :set_user, only: [ :edit, :update, :destroy, :toggle_block ]
+    before_action :protect_self, only: [ :destroy, :toggle_block ]
 
     def index
       @users = User.order(:name)

@@ -1,0 +1,12 @@
+# Власний код: виконане замовлення покупця (дає йому право залишити відгук на змішувач)
+buyer_order:
+  user: buyer
+  name: Іван Петренко
+  email: buyer@test.ua
+  phone: "+380501112233"
+  delivery_method: Нова пошта
+  payment_method: При отриманні
+  address: Івано-Франківськ, відділення №5
+  status: Виконано
+  discount: 0
+  total: 3979

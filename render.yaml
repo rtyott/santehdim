@@ -7,7 +7,7 @@ services:
     plan: free
     branch: main
     dockerfilePath: ./Dockerfile
-    dockerCommand: ./bin/rails server   # без Thruster: Puma слухає порт з PORT (10000 на Render)
+    dockerCommand: ./bin/render-start   # знімок db/demo → db:prepare → Puma на порту з PORT (10000)
     healthCheckPath: /up
     autoDeployTrigger: checksPass       # нова версія розгортається лише після зеленого CI на GitHub
     envVars:
@@ -15,6 +15,8 @@ services:
         sync: false
       - key: ACTIVE_JOB_ADAPTER
         value: async
+      - key: WEB_CONCURRENCY             # один процес Puma без кластера — менше пам'яті
+        value: "0"
       - key: PAYMENT_TEST_MODE           # тестовий платіжний шлюз для демонстрації
         value: "1"
       - key: NOVA_POSHTA_API_KEY         # необов'язково

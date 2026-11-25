@@ -1,0 +1,8 @@
+#!/bin/bash -e
+# Власний код: запуск на Render — відновлення знімка, підготовка бази, сервер.
+# Не залежить від того, чи виконується bin/docker-entrypoint.
+cd "$(dirname "$0")/.."
+./bin/restore-demo
+echo "==> Готую базу даних (db:prepare)"
+./bin/rails db:prepare
+exec ./bin/rails server

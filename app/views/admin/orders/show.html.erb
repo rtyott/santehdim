@@ -40,14 +40,14 @@
         <thead><tr><th>Дата</th><th>Система</th><th>Сума</th><th>Статус</th><th>Транзакція</th></tr></thead>
         <% @order.payments.order(:id).each do |payment| %>
           <tr><td><%= payment.created_at.strftime("%d.%m.%Y %H:%M") %></td>
-              <td><%= payment.provider == "liqpay" ? "LiqPay" : "Тестовий шлюз" %></td>
+              <td>Навчальний шлюз</td>
               <td><%= money(payment.amount) %></td><td><%= payment.status_name %></td>
               <td class="small"><%= payment.external_id || payment.reference %></td></tr>
         <% end %>
       </table>
     <% end %>
     <% if @order.status == "Скасовано" %>
-      <p class="muted small">Замовлення скасовано, товари повернено на склад.<%= " Оплату потрібно повернути покупцю через кабінет LiqPay." if @order.paid? %></p>
+      <p class="muted small">Замовлення скасовано, товари повернено на склад.<%= " Оплату потрібно повернути покупцю." if @order.paid? %></p>
     <% end %>
   </section>
 </div>

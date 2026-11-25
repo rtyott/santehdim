@@ -1,5 +1,13 @@
 #!/bin/bash -e
 
+# Власний код: на безкоштовному Render диск тимчасовий. Якщо бази ще немає (перший запуск
+# або сервер «прокинувся»), відновлюємо дані й фото зі знімка db/demo (bin/rails demo:snapshot).
+if [ ! -f storage/production.sqlite3 ] && [ -f db/demo/demo.sqlite3 ]; then
+  echo "==> Відновлюю дані зі знімка db/demo"
+  cp db/demo/demo.sqlite3 storage/production.sqlite3
+  if [ -d db/demo/storage ]; then cp -R db/demo/storage/. storage/; fi
+fi
+
 # If running the rails server then create or migrate existing database
 if [ "${@: -2:1}" == "./bin/rails" ] && [ "${@: -1:1}" == "server" ]; then
   ./bin/rails db:prepare

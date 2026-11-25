@@ -42,7 +42,7 @@
           <tr><td><%= payment.created_at.strftime("%d.%m.%Y %H:%M") %></td>
               <td>Навчальний шлюз</td>
               <td><%= money(payment.amount) %></td><td><%= payment.status_name %></td>
-              <td class="small"><%= payment.external_id || payment.reference %></td></tr>
+              <td class="small"><%= payment.external_id || payment.reference %><% if (card = payment.payload&.dig("card")) %><br><%= card %><% end %></td></tr>
         <% end %>
       </table>
     <% end %>

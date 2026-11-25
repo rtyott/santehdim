@@ -10,6 +10,10 @@ class PaymentsTest < ActionDispatch::IntegrationTest
     Order.find_by!(email: "olga@test.ua")
   end
 
+  def pay(payment, card_number = "4242 4242 4242 4242", expiry: "12/30", cvv: "123")
+    post pay_payment_path(payment), params: { card: { card_number: card_number, expiry: expiry, cvv: cvv } }
+  end
+
   # ---------- Навчальний платіжний шлюз ----------
 
   test "після оформлення з оплатою карткою відкривається сторінка оплати" do
@@ -18,6 +22,9 @@ class PaymentsTest < ActionDispatch::IntegrationTest
     follow_redirect!
     assert_response :success
     assert_match "Навчальний платіжний шлюз", response.body
+    assert_select "input[name=?]", "card[card_number]"
+    assert_select "input[name=?]", "card[expiry]"
+    assert_select "input[name=?]", "card[cvv]"
     assert_equal 1, order.payments.count
   end
 
@@ -27,14 +34,17 @@ class PaymentsTest < ActionDispatch::IntegrationTest
     assert_equal 1, order.payments.count
   end
 
-  test "успішна оплата через тестовий шлюз" do
+  test "успішна оплата карткою" do
     order = checkout_online
     get new_order_payment_path(order)
-    post test_payment_path(order.payments.last, outcome: "success")
+    pay(order.payments.last)
 
     assert_redirected_to order_path(order)
     assert order.reload.paid?
     assert_equal "Оплачено", order.status
+    payment = order.payments.last
+    assert_equal "Visa •••• 4242", payment.payload["card"]
+    assert_no_match "4242424242424242", payment.payload.to_json, "повний номер картки не зберігається"
     follow_redirect!
     assert_match "Оплачено онлайн", response.body
   end
@@ -42,7 +52,7 @@ class PaymentsTest < ActionDispatch::IntegrationTest
   test "відмова банку: замовлення не оплачене, можна спробувати ще раз" do
     order = checkout_online
     get new_order_payment_path(order)
-    post test_payment_path(order.payments.last, outcome: "failure")
+    pay(order.payments.last, CardDetails::DECLINED_NUMBER)
 
     assert_not order.reload.paid?
     follow_redirect!
@@ -50,6 +60,19 @@ class PaymentsTest < ActionDispatch::IntegrationTest
 
     get new_order_payment_path(order)
     assert_equal 2, order.payments.count, "нова спроба — новий платіж"
+  end
+
+  test "неправильні дані картки: оплата не проводиться, показано помилки" do
+    order = checkout_online
+    get new_order_payment_path(order)
+    pay(order.payments.last, "4242 4242 4242 4241", expiry: "01/20", cvv: "12")
+
+    assert_response :unprocessable_entity
+    assert_match "Номер картки введено неправильно", response.body
+    assert_match "Термін дії картки минув", response.body
+    assert_match "CVV", response.body
+    assert order.payments.last.reload.pending?
+    assert_not order.reload.paid?
   end
 
   test "чуже замовлення оплатити не можна" do
@@ -62,7 +85,7 @@ class PaymentsTest < ActionDispatch::IntegrationTest
   test "чужий тестовий платіж підтвердити не можна" do
     payment = orders(:online_unpaid).payments.create!(provider: "test", amount: 1890)
     sign_in_as users(:newcomer)
-    post test_payment_path(payment, outcome: "success")
+    pay(payment)
     assert_redirected_to root_path
     assert_not orders(:online_unpaid).reload.paid?
   end

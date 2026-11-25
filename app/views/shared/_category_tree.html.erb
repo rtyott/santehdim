@@ -1,0 +1,14 @@
+<%# Власний код: рекурсивне дерево категорій (до 3 рівнів), поточна категорія виділена (UI-013) %>
+<ul class="cat-tree">
+  <% categories.each do |category| %>
+    <li>
+      <%= link_to products_path(category_id: category.id),
+                  class: ("active" if current && current.id == category.id) do %>
+        <%= category.name %>
+      <% end %>
+      <% if category.children.any? %>
+        <%= render "shared/category_tree", categories: category.children, current: current %>
+      <% end %>
+    </li>
+  <% end %>
+</ul>

@@ -1,0 +1,24 @@
+<%# Власний код: модерація відгуків (FR-043) %>
+<% content_for :title, "Відгуки" %>
+<%= render "admin/shared/nav" %>
+<h1>Відгуки</h1>
+<table class="table admin-table">
+  <thead><tr><th>Товар</th><th>Автор</th><th>Оцінка</th><th>Текст</th><th>Статус</th><th></th></tr></thead>
+  <tbody>
+    <% @reviews.each do |review| %>
+      <tr>
+        <td><%= link_to review.product.name, product_path(review.product) %></td>
+        <td><%= review.user.name %></td>
+        <td class="rating"><%= stars(review.rating) %></td>
+        <td><%= review.body %></td>
+        <td><%= review.approved ? "Опубліковано" : "На модерації" %></td>
+        <td class="actions-cell"><div class="actions">
+          <% unless review.approved %>
+            <%= button_to "Опублікувати", admin_review_path(review), method: :patch, class: "btn btn-primary btn-sm" %>
+          <% end %>
+          <%= button_to "Видалити", admin_review_path(review), method: :delete, class: "btn btn-danger btn-sm" %>
+        </div></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

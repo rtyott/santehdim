@@ -1,0 +1,20 @@
+<%# Власний код: форма реєстрації (UC-01) %>
+<% content_for :title, "Реєстрація" %>
+<div class="auth-box">
+  <h1>Реєстрація</h1>
+  <%= render "shared/errors", record: @user %>
+  <%= form_with model: @user, url: signup_path, class: "form" do |f| %>
+    <%= f.label :name, "Ім'я та прізвище" %>
+    <%= f.text_field :name, required: true %>
+    <%= f.label :email, "Email" %>
+    <%= f.email_field :email, required: true %>
+    <%= f.label :phone, "Телефон" %>
+    <%= f.telephone_field :phone, placeholder: "+380XXXXXXXXX" %>
+    <%= f.label :password, "Пароль (мін. 8 символів, літери та цифри)" %>
+    <%= f.password_field :password, required: true %>
+    <%= f.label :password_confirmation, "Повторіть пароль" %>
+    <%= f.password_field :password_confirmation, required: true %>
+    <%= f.submit "Зареєструватися", class: "btn btn-primary btn-block" %>
+  <% end %>
+  <p class="muted">Вже маєте обліковий запис? <%= link_to "Увійти", login_path %></p>
+</div>

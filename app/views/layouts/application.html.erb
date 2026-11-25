@@ -1,0 +1,67 @@
+<%# Файл згенеровано `rails new`; розмітку шапки, підвалу і повідомлень написано власноруч (UI-001, UI-003) %>
+<!DOCTYPE html>
+<html lang="uk">
+  <head>
+    <title><%= content_for?(:title) ? "#{yield(:title)} — СантехДім" : "СантехДім — інтернет-магазин сантехніки" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body>
+    <header class="site-header">
+      <div class="container header-row">
+        <%= link_to root_path, class: "logo" do %>
+          <span class="logo-icon"><%= svg_icon(:drop, size: 26) %></span><span>Сантех<b>Дім</b></span>
+        <% end %>
+
+        <%= form_with url: products_path, method: :get, class: "search" do |f| %>
+          <%= f.search_field :q, value: params[:q], placeholder: "Пошук за назвою, брендом або артикулом", "aria-label": "Пошук" %>
+          <%= f.submit "Знайти", name: nil %>
+        <% end %>
+
+        <nav class="header-nav">
+          <% if logged_in? %>
+            <% if staff? %><%= link_to admin_root_path do %><%= svg_icon(:panel) %> Адмін<% end %><% end %>
+            <%= link_to account_path do %><%= svg_icon(:user) %> <%= current_user.name %><% end %>
+            <%= button_to "Вийти", logout_path, method: :delete, class: "link-button" %>
+          <% else %>
+            <%= link_to "Увійти", login_path %>
+            <%= link_to "Реєстрація", signup_path %>
+          <% end %>
+          <%= link_to favorites_path do %><%= svg_icon(:heart) %> Обране<% if favorite_ids.any? %> <span class="badge"><%= favorite_ids.size %></span><% end %><% end %>
+          <%= link_to cart_path, class: "cart-link" do %><%= svg_icon(:cart) %> Кошик <span class="badge"><%= cart_count %></span><% end %>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container main">
+      <% flash.each do |type, message| %>
+        <div class="flash flash-<%= type %>"><%= message %></div>
+      <% end %>
+      <%= yield %>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-grid">
+        <div>
+          <h4>СантехДім</h4>
+          <p>Інтернет-магазин сантехніки: змішувачі, раковини, унітази, ванни, труби та опалення.</p>
+        </div>
+        <div>
+          <h4>Контакти</h4>
+          <p>Телефон: +380 (67) 123-45-67<br>Email: info@santehdim.ua<br>Адреса: м. Івано-Франківськ, вул. Карпатська, 15</p>
+        </div>
+        <div>
+          <h4>Покупцям</h4>
+          <p><%= link_to "Доставка і оплата", delivery_path %><br>
+             <%= link_to "Політика конфіденційності", privacy_path %><br>
+             <%= link_to "Каталог товарів", products_path %></p>
+        </div>
+      </div>
+      <div class="container copyright">© <%= Date.current.year %> СантехДім. Навчальний проєкт (MVP).</div>
+    </footer>
+  </body>
+</html>

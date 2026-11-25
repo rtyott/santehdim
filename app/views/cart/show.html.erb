@@ -1,0 +1,46 @@
+<%# Власний код: кошик — таблиця позицій, промокод, підсумок (п. 4.2.1 SRS) %>
+<% content_for :title, "Кошик" %>
+<h1>Кошик</h1>
+
+<% if @items.empty? %>
+  <div class="empty">Кошик порожній. <%= link_to "Перейти до каталогу", products_path %></div>
+<% else %>
+  <div class="cart-layout">
+    <table class="table cart-table">
+      <thead><tr><th>Товар</th><th>Ціна</th><th>Кількість</th><th>Сума</th><th></th></tr></thead>
+      <tbody>
+        <% @items.each do |item| %>
+          <% product = item[:product] %>
+          <tr>
+            <td class="cart-product"><%= link_to product_path(product), class: "mini-photo" do %><%= product_photo(product, css: "") %><% end %>
+              <div><%= link_to product.name, product_path(product) %>
+              <div class="muted small">Арт. <%= product.sku %></div></div></td>
+            <td><%= money(product.price) %></td>
+            <td>
+              <%= form_with url: update_cart_item_path(product), method: :patch, class: "qty-form" do |f| %>
+                <%= f.number_field :quantity, value: item[:quantity], min: 0, max: product.stock %>
+                <%= f.submit "Оновити", class: "btn btn-light btn-sm" %>
+              <% end %>
+            </td>
+            <td><b><%= money(item[:subtotal]) %></b></td>
+            <td><%= button_to remove_from_cart_path(product), method: :delete, class: "btn-icon", title: "Видалити" do %><%= svg_icon(:close, size: 16) %><% end %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+
+    <aside class="summary">
+      <%= form_with url: apply_promo_path, method: :post, class: "promo-form" do |f| %>
+        <%= f.text_field :code, value: session[:promo], placeholder: "Промокод" %>
+        <%= f.submit "Застосувати", class: "btn btn-light btn-sm" %>
+      <% end %>
+      <div class="sum-row"><span>Товари:</span><span><%= money(@items_total) %></span></div>
+      <% if @discount > 0 %>
+        <div class="sum-row discount"><span>Знижка <%= @discount_percent %>%:</span><span>−<%= money(@discount) %></span></div>
+      <% end %>
+      <div class="sum-row total"><span>Разом:</span><span><%= money(@items_total - @discount) %></span></div>
+      <p class="muted small">Вартість доставки буде розрахована під час оформлення.</p>
+      <%= link_to "Оформити замовлення", new_order_path, class: "btn btn-accent btn-block" %>
+    </aside>
+  </div>
+<% end %>

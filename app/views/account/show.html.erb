@@ -1,0 +1,34 @@
+<%# Власний код: особистий кабінет — профіль та історія замовлень (FR-044) %>
+<% content_for :title, "Особистий кабінет" %>
+<h1>Особистий кабінет</h1>
+<div class="account-grid">
+  <section class="card">
+    <h3>Профіль</h3>
+    <p><b><%= current_user.name %></b><br><%= current_user.email %><br><%= current_user.phone %></p>
+    <p class="muted small">Роль: <%= current_user.role %></p>
+    <p><%= link_to "Обране (#{favorite_ids.size})", favorites_path %></p>
+  </section>
+
+  <section class="card">
+    <h3>Історія замовлень</h3>
+    <% if @orders.any? %>
+      <table class="table">
+        <thead><tr><th>№</th><th>Дата</th><th>Товари</th><th>Сума</th><th>Статус</th><th></th></tr></thead>
+        <tbody>
+          <% @orders.each do |order| %>
+            <tr>
+              <td><%= link_to "№#{order.id}", order_path(order) %></td>
+              <td><%= order.created_at.strftime("%d.%m.%Y") %></td>
+              <td><%= order.order_items.sum(&:quantity) %> шт.</td>
+              <td><%= money(order.total) %></td>
+              <td><span class="status <%= status_class(order.status) %>"><%= order.status %></span></td>
+              <td><%= button_to "Повторити", repeat_order_path(order), class: "btn btn-light btn-sm" %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% else %>
+      <p class="muted">Ви ще нічого не замовляли.</p>
+    <% end %>
+  </section>
+</div>

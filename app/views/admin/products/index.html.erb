@@ -1,0 +1,32 @@
+<%# Власний код: таблиця товарів в адмінці (FR-050) %>
+<% content_for :title, "Товари" %>
+<%= render "admin/shared/nav" %>
+<div class="toolbar">
+  <h1>Товари</h1>
+  <%= link_to "+ Додати товар", new_admin_product_path, class: "btn btn-primary" %>
+</div>
+<%= form_with url: admin_products_path, method: :get, class: "inline-search" do |f| %>
+  <%= f.search_field :q, value: params[:q], placeholder: "Назва або артикул" %>
+  <%= f.submit "Знайти", name: nil, class: "btn btn-light btn-sm" %>
+<% end %>
+<table class="table admin-table">
+  <thead><tr><th>Фото</th><th>Артикул</th><th>Назва</th><th>Категорія</th><th>Ціна</th><th>Залишок</th><th>Статус</th><th></th></tr></thead>
+  <tbody>
+    <% @products.each do |product| %>
+      <tr class="<%= 'row-hidden' if product.hidden %>">
+        <td class="admin-thumb"><%= product_photo(product, css: "") %></td>
+        <td><%= product.sku %></td>
+        <td><%= product.name %></td>
+        <td><%= product.category.name %></td>
+        <td><%= money(product.price) %></td>
+        <td><%= product.stock %></td>
+        <td><%= product.hidden ? "Приховано" : (product.featured ? "Хіт" : "Активний") %></td>
+        <td class="actions-cell"><div class="actions">
+          <%= link_to "Редагувати", edit_admin_product_path(product), class: "btn btn-light btn-sm" %>
+          <%= button_to "Видалити", admin_product_path(product), method: :delete, class: "btn btn-danger btn-sm",
+                        form: { data: { turbo_confirm: "Видалити товар «#{product.name}»?" } } %>
+        </div></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

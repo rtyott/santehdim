@@ -1,0 +1,11 @@
+<%# Власний код: виведення помилок валідації біля форми %>
+<% if record.errors.any? %>
+  <div class="form-errors">
+    <strong>Перевірте дані:</strong>
+    <ul>
+      <% record.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>

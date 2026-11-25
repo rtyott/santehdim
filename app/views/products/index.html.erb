@@ -1,0 +1,47 @@
+<%# Власний код: список товарів з бічною панеллю, сортуванням і пагінацією (FR-020..FR-023) %>
+<% content_for :title, @category ? @category.name : "Каталог" %>
+<%= render "shared/breadcrumbs", category: @category %>
+
+<div class="with-sidebar">
+  <%= render "shared/sidebar", filters: true, current: @category %>
+
+  <section class="content">
+    <div class="list-header">
+      <h1><%= @category ? @category.name : "Каталог товарів" %></h1>
+      <% if params[:q].present? %><p class="muted">Результати пошуку: «<%= params[:q] %>»</p><% end %>
+    </div>
+
+    <div class="toolbar">
+      <span class="muted">Знайдено товарів: <%= @total %></span>
+      <%= form_with url: products_path, method: :get, class: "sort-form" do |f| %>
+        <% request.query_parameters.except("sort", "page").each do |key, value| %>
+          <%= hidden_field_tag key, value %>
+        <% end %>
+        <label for="sort">Сортувати:</label>
+        <%= select_tag :sort, options_for_select([["Новинки", "new"], ["Спочатку дешевші", "price_asc"],
+                                                   ["Спочатку дорожчі", "price_desc"], ["Популярні", "popular"]], params[:sort]) %>
+        <%= f.submit "OK", name: nil, class: "btn btn-light btn-sm" %>
+      <% end %>
+    </div>
+
+    <% if @products.any? %>
+      <div class="product-grid grid-3">
+        <%= render partial: "shared/product_card", collection: @products, as: :product %>
+      </div>
+    <% else %>
+      <div class="empty">За вашим запитом нічого не знайдено. Спробуйте змінити фільтри.</div>
+    <% end %>
+
+    <% if @pages > 1 %>
+      <nav class="pagination">
+        <% (1..@pages).each do |n| %>
+          <% if n == @page %>
+            <span class="current"><%= n %></span>
+          <% else %>
+            <%= link_to n, products_path(request.query_parameters.to_h.symbolize_keys.merge(page: n)) %>
+          <% end %>
+        <% end %>
+      </nav>
+    <% end %>
+  </section>
+</div>

@@ -1,0 +1,33 @@
+<%# Власний код: картка товару у списку %>
+<div class="product-card">
+  <%= link_to product_path(product), class: "product-image" do %>
+    <%= product_photo(product) %>
+    <% if product.featured %><em class="tag">Хіт</em><% end %>
+  <% end %>
+  <div class="product-body">
+    <div class="sku">Арт. <%= product.sku %></div>
+    <%= link_to product.name, product_path(product), class: "product-name" %>
+    <div class="brand"><%= product.brand %></div>
+    <% if (rating = product.average_rating) %>
+      <div class="rating"><%= stars(rating) %> <small><%= rating %></small></div>
+    <% end %>
+    <div class="product-bottom">
+      <div>
+        <div class="price"><%= money(product.price) %></div>
+        <div class="<%= product.in_stock? ? 'in-stock' : 'out-stock' %>">
+          <%= product.in_stock? ? "В наявності" : "Немає в наявності" %>
+        </div>
+      </div>
+      <div class="card-actions">
+        <% favorite = favorite_ids.include?(product.id) %>
+        <%= button_to toggle_favorite_path(product), class: "btn-icon#{' is-favorite' if favorite}",
+                      title: favorite ? "Прибрати з обраного" : "В обране" do %>
+          <%= svg_icon(:heart, filled: favorite) %>
+        <% end %>
+        <% if product.in_stock? %>
+          <%= button_to "В кошик", add_to_cart_path(product), class: "btn btn-primary btn-sm" %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,10 @@
+<%# Власний код: список обраного (FR-040) %>
+<% content_for :title, "Обране" %>
+<h1>Обране</h1>
+<% if @products.any? %>
+  <div class="product-grid">
+    <%= render partial: "shared/product_card", collection: @products, as: :product %>
+  </div>
+<% else %>
+  <div class="empty">У списку обраного поки нічого немає. Натисніть на сердечко на картці товару.</div>
+<% end %>

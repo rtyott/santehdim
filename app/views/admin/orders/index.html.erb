@@ -1,0 +1,27 @@
+<%# Власний код: список замовлень з фільтром за статусом (FR-052) %>
+<% content_for :title, "Замовлення" %>
+<%= render "admin/shared/nav" %>
+<h1>Замовлення</h1>
+<div class="status-filter">
+  <%= link_to "Усі", admin_orders_path, class: ("active" if params[:status].blank?) %>
+  <% Order::STATUSES.each do |status| %>
+    <%= link_to status, admin_orders_path(status: status), class: ("active" if params[:status] == status) %>
+  <% end %>
+</div>
+<table class="table admin-table">
+  <thead><tr><th>№</th><th>Дата</th><th>Покупець</th><th>Телефон</th><th>Доставка</th><th>Сума</th><th>Статус</th></tr></thead>
+  <tbody>
+    <% @orders.each do |order| %>
+      <tr>
+        <td><%= link_to "№#{order.id}", admin_order_path(order) %></td>
+        <td><%= order.created_at.strftime("%d.%m.%Y %H:%M") %></td>
+        <td><%= order.name %><%= " (гість)" unless order.user_id %></td>
+        <td><%= order.phone %></td>
+        <td><%= order.delivery_method %></td>
+        <td><%= money(order.total) %></td>
+        <td><span class="status <%= status_class(order.status) %>"><%= order.status %></span></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
+<% if @orders.empty? %><p class="muted">Замовлень із таким статусом немає.</p><% end %>

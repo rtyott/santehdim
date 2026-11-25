@@ -1,0 +1,36 @@
+<%# Власний код: головна сторінка — банер, категорії, новинки, популярні товари (UI-002) %>
+<section class="banner">
+  <div class="banner-text">
+    <h1>Знижка 10% на все для ванної кімнати</h1>
+    <p>Введіть промокод <b>SANTEH10</b> у кошику. Доставка Новою поштою по всій Україні.</p>
+    <%= link_to "Перейти до каталогу", products_path, class: "btn btn-accent" %>
+  </div>
+  <% if @banner_product %>
+    <%= link_to product_path(@banner_product), class: "banner-photo" do %>
+      <%= image_tag @banner_product.main_image, alt: @banner_product.name %>
+    <% end %>
+  <% end %>
+</section>
+
+<h2 class="section-title">Категорії</h2>
+<div class="category-grid">
+  <% @nav_categories.each do |category| %>
+    <% cover = @category_covers[category.id] %>
+    <%= link_to products_path(category_id: category.id), class: "category-tile" do %>
+      <span class="category-cover">
+        <% if cover %><%= image_tag cover.main_image, alt: category.name %><% else %><%= svg_icon(:image, size: 34) %><% end %>
+      </span>
+      <span class="category-name"><%= category.name %></span>
+    <% end %>
+  <% end %>
+</div>
+
+<h2 class="section-title">Новинки</h2>
+<div class="product-grid">
+  <%= render partial: "shared/product_card", collection: @new_products, as: :product %>
+</div>
+
+<h2 class="section-title">Популярні товари</h2>
+<div class="product-grid">
+  <%= render partial: "shared/product_card", collection: @popular_products, as: :product %>
+</div>

@@ -1,0 +1,29 @@
+<%# Власний код: деталі замовлення та зміна статусу (FR-052) %>
+<% content_for :title, "Замовлення №#{@order.id}" %>
+<%= render "admin/shared/nav" %>
+<h1>Замовлення №<%= @order.id %></h1>
+<div class="account-grid">
+  <section class="card">
+    <h3>Покупець</h3>
+    <p><%= @order.name %><br><%= @order.phone %><br><%= @order.email %></p>
+    <p><b>Доставка:</b> <%= @order.delivery_method %>, <%= @order.address.presence || "самовивіз" %><br>
+       <b>Оплата:</b> <%= @order.payment_method %></p>
+    <% if @order.comment.present? %><p><b>Коментар:</b> <%= @order.comment %></p><% end %>
+    <%= form_with model: [:admin, @order], class: "status-form" do |f| %>
+      <%= f.label :status, "Статус" %>
+      <%= f.select :status, Order::STATUSES %>
+      <%= f.submit "Змінити статус", class: "btn btn-primary btn-sm" %>
+    <% end %>
+  </section>
+  <section class="card">
+    <h3>Склад замовлення</h3>
+    <table class="table">
+      <% @order.order_items.each do |item| %>
+        <tr><td><%= item.product.name %></td><td><%= item.quantity %> × <%= money(item.price) %></td><td><%= money(item.subtotal) %></td></tr>
+      <% end %>
+      <tr><td colspan="2">Знижка</td><td>−<%= money(@order.discount) %></td></tr>
+      <tr><td colspan="2">Доставка</td><td><%= money(@order.delivery_cost) %></td></tr>
+      <tr class="total-row"><td colspan="2">Разом</td><td><%= money(@order.total) %></td></tr>
+    </table>
+  </section>
+</div>

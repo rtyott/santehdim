@@ -1,0 +1,15 @@
+<%# Власний код: сторінка «Доставка і оплата» %>
+<% content_for :title, "Доставка і оплата" %>
+<div class="card text-page">
+  <h1>Доставка і оплата</h1>
+  <h3>Доставка</h3>
+  <ul>
+    <% Order::DELIVERY.each do |method, cost| %>
+      <li><b><%= method %></b> — <%= cost.zero? ? "безкоштовно" : money(cost) %></li>
+    <% end %>
+  </ul>
+  <h3>Оплата</h3>
+  <ul>
+    <% Order::PAYMENT.each do |method| %><li><%= method %></li><% end %>
+  </ul>
+</div>

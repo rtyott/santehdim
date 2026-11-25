@@ -1,0 +1,10 @@
+<%# Власний код: «хлібні крихти» (UI-013) %>
+<nav class="breadcrumbs">
+  <%= link_to "Головна", root_path %> ›
+  <%= link_to "Каталог", products_path %>
+  <% if category %>
+    <% category.ancestors.each do |c| %> › <%= link_to c.name, products_path(category_id: c.id) %><% end %>
+    › <%= link_to category.name, products_path(category_id: category.id) %>
+  <% end %>
+  <% if local_assigns[:last] %> › <span><%= last %></span><% end %>
+</nav>

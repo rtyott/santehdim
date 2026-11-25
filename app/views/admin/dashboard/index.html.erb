@@ -1,0 +1,35 @@
+<%# Власний код: огляд адмін-панелі; звіти про продажі бачить лише адміністратор (FR-054) %>
+<% content_for :title, "Адмін-панель" %>
+<%= render "admin/shared/nav" %>
+<div class="stats">
+  <div class="stat"><span><%= @orders_count %></span>замовлень</div>
+  <div class="stat"><span><%= @new_orders %></span>нових</div>
+  <% if admin? %>
+    <div class="stat"><span><%= money(@revenue) %></span>сума продажів</div>
+    <div class="stat"><span><%= @users_count %></span>користувачів</div>
+  <% end %>
+  <div class="stat"><span><%= @products_count %></span>товарів</div>
+  <div class="stat"><span><%= @pending_reviews %></span>відгуків на модерації</div>
+</div>
+<div class="account-grid">
+  <% if admin? %>
+    <section class="card">
+      <h3>Найпопулярніші товари</h3>
+      <% if @top_products.any? %>
+        <table class="table">
+          <% @top_products.each do |product, qty| %>
+            <tr><td><%= product.name %></td><td><%= qty %> шт.</td></tr>
+          <% end %>
+        </table>
+      <% else %><p class="muted">Продажів ще немає.</p><% end %>
+    </section>
+  <% end %>
+  <section class="card">
+    <h3>Закінчуються на складі</h3>
+    <table class="table">
+      <% @low_stock.each do |product| %>
+        <tr><td><%= link_to product.name, edit_admin_product_path(product) %></td><td><%= product.stock %> шт.</td></tr>
+      <% end %>
+    </table>
+  </section>
+</div>

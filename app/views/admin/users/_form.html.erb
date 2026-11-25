@@ -1,0 +1,27 @@
+<%# Власний код: форма користувача в адмінці %>
+<%= render "shared/errors", record: user %>
+<%= form_with model: [:admin, user], class: "form admin-form" do |f| %>
+  <div class="form-grid">
+    <div><%= f.label :name, "Ім'я та прізвище" %><%= f.text_field :name, required: true %></div>
+    <div><%= f.label :email, "Email" %><%= f.email_field :email, required: true %></div>
+    <div><%= f.label :phone, "Телефон" %><%= f.telephone_field :phone, placeholder: "+380XXXXXXXXX" %></div>
+    <div>
+      <%= f.label :role, "Роль" %>
+      <%= f.select :role, User::ROLES.map { |r| [User::ROLE_NAMES[r], r] }, {}, disabled: user == current_user %>
+    </div>
+    <div>
+      <%= f.label :password, user.persisted? ? "Новий пароль (залиште порожнім, щоб не змінювати)" : "Пароль" %>
+      <%= f.password_field :password, required: user.new_record?, autocomplete: "new-password" %>
+    </div>
+    <div><%= f.label :password_confirmation, "Повторіть пароль" %><%= f.password_field :password_confirmation, autocomplete: "new-password" %></div>
+  </div>
+  <% if user == current_user %><p class="muted small">Власну роль змінити не можна.</p><% end %>
+  <div class="role-help">
+    <b>Права ролей:</b><br>
+    Покупець — покупки, особистий кабінет, відгуки.<br>
+    Менеджер — товари, замовлення, модерація відгуків.<br>
+    Адміністратор — усе, що менеджер, а також користувачі, ролі та звіти про продажі.
+  </div>
+  <%= f.submit "Зберегти", class: "btn btn-primary" %>
+  <%= link_to "Скасувати", admin_users_path, class: "btn btn-light" %>
+<% end %>

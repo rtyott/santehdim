@@ -1,0 +1,57 @@
+# Власний код: українські переклади повідомлень валідації та назв полів
+uk:
+  activerecord:
+    models:
+      user: "Користувач"
+      product: "Товар"
+      order: "Замовлення"
+      review: "Відгук"
+      category: "Категорія"
+    attributes:
+      user:
+        name: "Ім'я"
+        email: "Email"
+        phone: "Телефон"
+        password: "Пароль"
+        password_confirmation: "Підтвердження пароля"
+        role: "Роль"
+      product:
+        name: "Назва"
+        sku: "Артикул"
+        price: "Ціна"
+        stock: "Залишок"
+        category: "Категорія"
+      order:
+        name: "Ім'я"
+        email: "Email"
+        phone: "Телефон"
+        address: "Адреса доставки"
+        delivery_method: "Спосіб доставки"
+        payment_method: "Спосіб оплати"
+        status: "Статус"
+      review:
+        rating: "Оцінка"
+        body: "Текст відгуку"
+    errors:
+      messages:
+        record_invalid: "Помилки: %{errors}"
+        restrict_dependent_destroy:
+          has_one: "Неможливо видалити, бо існує пов'язаний запис"
+          has_many: "Неможливо видалити, бо існують пов'язані записи"
+  errors:
+    format: "%{attribute} %{message}"
+    messages:
+      blank: "не може бути порожнім"
+      required: "є обов'язковим"
+      taken: "вже використовується"
+      invalid: "має невірний формат"
+      inclusion: "має недопустиме значення"
+      confirmation: "не збігається з паролем"
+      too_short: "надто короткий (мінімум %{count} символів)"
+      too_long: "надто довгий (максимум %{count} символів)"
+      not_a_number: "має бути числом"
+      not_an_integer: "має бути цілим числом"
+      greater_than: "має бути більше %{count}"
+      greater_than_or_equal_to: "має бути не менше %{count}"
+      less_than_or_equal_to: "має бути не більше %{count}"
+      password_too_long: "надто довгий"

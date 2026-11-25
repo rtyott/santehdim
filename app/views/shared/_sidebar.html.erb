@@ -1,0 +1,36 @@
+<%# Власний код: бічна панель — дерево категорій і фільтри (UI-010..UI-012) %>
+<input type="checkbox" id="sidebar-toggle" class="sidebar-toggle">
+<label for="sidebar-toggle" class="sidebar-button"><%= svg_icon(:menu) %> Каталог і фільтри</label>
+<aside class="sidebar">
+  <h3>Категорії</h3>
+  <%= render "shared/category_tree", categories: @nav_categories, current: local_assigns[:current] %>
+
+  <% if local_assigns[:filters] %>
+    <h3>Фільтри</h3>
+    <%= form_with url: products_path, method: :get, class: "filters" do |f| %>
+      <%= hidden_field_tag :category_id, params[:category_id] if params[:category_id].present? %>
+      <%= hidden_field_tag :q, params[:q] if params[:q].present? %>
+      <%= hidden_field_tag :sort, params[:sort] if params[:sort].present? %>
+
+      <label>Ціна, грн</label>
+      <div class="price-range">
+        <%= number_field_tag :min_price, params[:min_price], placeholder: "від", min: 0 %>
+        <%= number_field_tag :max_price, params[:max_price], placeholder: "до", min: 0 %>
+      </div>
+
+      <label for="brand">Бренд</label>
+      <%= select_tag :brand, options_for_select(@brands, params[:brand]), include_blank: "Усі бренди" %>
+
+      <label for="material">Матеріал</label>
+      <%= select_tag :material, options_for_select(@materials, params[:material]), include_blank: "Будь-який" %>
+
+      <label for="color">Колір</label>
+      <%= select_tag :color, options_for_select(@colors, params[:color]), include_blank: "Будь-який" %>
+
+      <label class="checkbox"><%= check_box_tag :in_stock, "1", params[:in_stock] == "1" %> Лише в наявності</label>
+
+      <%= f.submit "Застосувати", name: nil, class: "btn btn-primary btn-block" %>
+      <%= link_to "Скинути фільтри", products_path(category_id: params[:category_id]), class: "btn btn-light btn-block" %>
+    <% end %>
+  <% end %>
+</aside>

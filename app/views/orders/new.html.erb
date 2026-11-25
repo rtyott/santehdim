@@ -1,0 +1,53 @@
+<%# Власний код: оформлення замовлення — блоки «Контакти», «Доставка», «Оплата», «Підтвердження» (UC-05) %>
+<% content_for :title, "Оформлення замовлення" %>
+<h1>Оформлення замовлення</h1>
+<%= render "shared/errors", record: @order %>
+
+<%= form_with model: @order, class: "checkout" do |f| %>
+  <div class="checkout-steps">
+    <section class="step">
+      <h3><span class="step-num">1</span> Контакти</h3>
+      <%= f.label :name, "Ім'я та прізвище" %>
+      <%= f.text_field :name, required: true %>
+      <%= f.label :email, "Email" %>
+      <%= f.email_field :email, required: true %>
+      <%= f.label :phone, "Телефон" %>
+      <%= f.telephone_field :phone, placeholder: "+380XXXXXXXXX", required: true %>
+    </section>
+
+    <section class="step">
+      <h3><span class="step-num">2</span> Доставка</h3>
+      <% Order::DELIVERY.each do |method, cost| %>
+        <label class="radio">
+          <%= f.radio_button :delivery_method, method %>
+          <%= method %> <span class="muted">(<%= cost.zero? ? "безкоштовно" : money(cost) %>)</span>
+        </label>
+      <% end %>
+      <%= f.label :address, "Місто та відділення / адреса" %>
+      <%= f.text_field :address, placeholder: "Напр.: Івано-Франківськ, відділення №5" %>
+    </section>
+
+    <section class="step">
+      <h3><span class="step-num">3</span> Оплата</h3>
+      <% Order::PAYMENT.each do |method| %>
+        <label class="radio"><%= f.radio_button :payment_method, method %> <%= method %></label>
+      <% end %>
+      <p class="muted small">Онлайн-оплата через LiqPay буде підключена в наступній версії. Зараз замовлення отримає статус «Нове».</p>
+      <%= f.label :comment, "Коментар до замовлення" %>
+      <%= f.text_area :comment, rows: 2 %>
+    </section>
+  </div>
+
+  <aside class="summary step">
+    <h3><span class="step-num">4</span> Підтвердження</h3>
+    <% @items.each do |item| %>
+      <div class="sum-row"><span><%= item[:product].name %> × <%= item[:quantity] %></span><span><%= money(item[:subtotal]) %></span></div>
+    <% end %>
+    <% if @discount_percent > 0 %>
+      <div class="sum-row discount"><span>Знижка <%= @discount_percent %>%</span><span>−<%= money(@items_total * @discount_percent / 100) %></span></div>
+    <% end %>
+    <div class="sum-row total"><span>Товари:</span><span><%= money(@items_total * (100 - @discount_percent) / 100) %></span></div>
+    <p class="muted small">+ вартість обраної доставки</p>
+    <%= f.submit "Підтвердити замовлення", class: "btn btn-accent btn-block" %>
+  </aside>
+<% end %>

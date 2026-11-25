@@ -1,0 +1,5 @@
+<%# Власний код %>
+<% content_for :title, "Редагування користувача" %>
+<%= render "admin/shared/nav" %>
+<h1>Редагування: <%= @user.name %></h1>
+<%= render "form", user: @user %>

@@ -1,0 +1,35 @@
+<%# Власний код: підтвердження замовлення %>
+<% content_for :title, "Замовлення №#{@order.id}" %>
+<h1>Замовлення №<%= @order.id %></h1>
+<p>Статус: <span class="status <%= status_class(@order.status) %>"><%= @order.status %></span>
+   · від <%= @order.created_at.strftime("%d.%m.%Y %H:%M") %></p>
+
+<div class="cart-layout">
+  <table class="table">
+    <thead><tr><th>Товар</th><th>Ціна</th><th>К-сть</th><th>Сума</th></tr></thead>
+    <tbody>
+      <% @order.order_items.each do |item| %>
+        <tr>
+          <td><%= link_to item.product.name, product_path(item.product) %></td>
+          <td><%= money(item.price) %></td>
+          <td><%= item.quantity %></td>
+          <td><%= money(item.subtotal) %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+
+  <aside class="summary">
+    <div class="sum-row"><span>Товари:</span><span><%= money(@order.items_total) %></span></div>
+    <% if @order.discount > 0 %>
+      <div class="sum-row discount"><span>Знижка:</span><span>−<%= money(@order.discount) %></span></div>
+    <% end %>
+    <div class="sum-row"><span>Доставка (<%= @order.delivery_method %>):</span><span><%= money(@order.delivery_cost) %></span></div>
+    <div class="sum-row total"><span>До сплати:</span><span><%= money(@order.total) %></span></div>
+    <hr>
+    <p class="small"><b>Отримувач:</b> <%= @order.name %>, <%= @order.phone %>, <%= @order.email %><br>
+       <b>Адреса:</b> <%= @order.address.presence || "самовивіз" %><br>
+       <b>Оплата:</b> <%= @order.payment_method %></p>
+  </aside>
+</div>
+<p><%= link_to "← Продовжити покупки", products_path %></p>

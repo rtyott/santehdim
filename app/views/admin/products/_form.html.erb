@@ -1,0 +1,35 @@
+<%# Власний код: форма товару в адмінці %>
+<%= render "shared/errors", record: product %>
+<%= form_with model: [:admin, product], class: "form admin-form" do |f| %>
+  <div class="form-grid">
+    <div><%= f.label :name, "Назва" %><%= f.text_field :name, required: true %></div>
+    <div><%= f.label :sku, "Артикул" %><%= f.text_field :sku, required: true %></div>
+    <div><%= f.label :category_id, "Категорія" %><%= f.select :category_id, category_options, {}, required: true %></div>
+    <div><%= f.label :brand, "Бренд" %><%= f.text_field :brand %></div>
+    <div><%= f.label :material, "Матеріал" %><%= f.text_field :material %></div>
+    <div><%= f.label :color, "Колір" %><%= f.text_field :color %></div>
+    <div><%= f.label :price, "Ціна, грн" %><%= f.number_field :price, step: 0.01, min: 0 %></div>
+    <div><%= f.label :stock, "Залишок, шт." %><%= f.number_field :stock, min: 0 %></div>
+  </div>
+  <%= f.label :description, "Опис" %>
+  <%= f.text_area :description, rows: 4 %>
+  <%= f.label :images, "Фото товару (JPG, PNG або WebP, до 5 МБ; можна вибрати кілька)" %>
+  <%= f.file_field :images, multiple: true, accept: Product::IMAGE_TYPES.join(",") %>
+  <label class="checkbox"><%= f.check_box :featured %> Популярний товар (хіт)</label>
+  <label class="checkbox"><%= f.check_box :hidden %> Приховати з вітрини</label>
+  <%= f.submit "Зберегти", class: "btn btn-primary" %>
+  <%= link_to "Скасувати", admin_products_path, class: "btn btn-light" %>
+<% end %>
+
+<% if product.persisted? && product.images.any?(&:persisted?) %>
+  <h3>Завантажені фото</h3>
+  <div class="admin-photos">
+    <% product.images.select(&:persisted?).each do |image| %>
+      <div class="admin-photo">
+        <%= image_tag image, alt: product.name %>
+        <%= button_to "Видалити", remove_image_admin_product_path(product, image_id: image.id), method: :delete,
+                      class: "btn btn-danger btn-sm", form: { data: { turbo_confirm: "Видалити це фото?" } } %>
+      </div>
+    <% end %>
+  </div>
+<% end %>

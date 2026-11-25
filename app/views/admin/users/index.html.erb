@@ -1,0 +1,48 @@
+<%# Власний код: список користувачів з пошуком і фільтром за роллю (FR-053) %>
+<% content_for :title, "Користувачі" %>
+<%= render "admin/shared/nav" %>
+<div class="toolbar">
+  <h1>Користувачі</h1>
+  <%= link_to "+ Додати користувача", new_admin_user_path, class: "btn btn-primary" %>
+</div>
+
+<div class="status-filter">
+  <%= link_to "Усі (#{@role_counts.values.sum})", admin_users_path(q: params[:q]), class: ("active" if params[:role].blank?) %>
+  <% User::ROLES.each do |role| %>
+    <%= link_to "#{User::ROLE_NAMES[role]} (#{@role_counts.fetch(role, 0)})", admin_users_path(role: role, q: params[:q]),
+                class: ("active" if params[:role] == role) %>
+  <% end %>
+</div>
+
+<%= form_with url: admin_users_path, method: :get, class: "inline-search" do |f| %>
+  <%= hidden_field_tag :role, params[:role] if params[:role].present? %>
+  <%= f.search_field :q, value: params[:q], placeholder: "Ім'я, email або телефон" %>
+  <%= f.submit "Знайти", name: nil, class: "btn btn-light btn-sm" %>
+<% end %>
+
+<table class="table admin-table">
+  <thead><tr><th>Ім'я</th><th>Email</th><th>Телефон</th><th>Роль</th><th>Замовлень</th><th>Зареєстрований</th><th>Стан</th><th></th></tr></thead>
+  <tbody>
+    <% @users.each do |user| %>
+      <tr class="<%= 'row-hidden' if user.blocked %>">
+        <td><%= user.name %><%= " (ви)" if user == current_user %></td>
+        <td><%= user.email %></td>
+        <td><%= user.phone %></td>
+        <td><span class="role-badge role-<%= user.role %>"><%= user.role_name %></span></td>
+        <td><%= @orders_count.fetch(user.id, 0) %></td>
+        <td><%= user.created_at.strftime("%d.%m.%Y") %></td>
+        <td><%= user.blocked ? "Заблокований" : "Активний" %></td>
+        <td class="actions-cell"><div class="actions">
+          <%= link_to "Редагувати", edit_admin_user_path(user), class: "btn btn-light btn-sm" %>
+          <% unless user == current_user %>
+            <%= button_to (user.blocked ? "Розблокувати" : "Заблокувати"), toggle_block_admin_user_path(user),
+                          method: :patch, class: "btn btn-light btn-sm" %>
+            <%= button_to "Видалити", admin_user_path(user), method: :delete, class: "btn btn-danger btn-sm",
+                          form: { data: { turbo_confirm: "Видалити користувача #{user.name}? Його замовлення збережуться." } } %>
+          <% end %>
+        </div></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
+<% if @users.empty? %><p class="muted">Користувачів не знайдено.</p><% end %>

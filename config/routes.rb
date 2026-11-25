@@ -23,7 +23,7 @@ Rails.application.routes.draw do
     # Онлайн-оплата: /orders/:order_id/payment/new
     resource :payment, only: :new
   end
-  post "payments/:id/test", to: "payments#test_complete", as: :test_payment
+  post "payments/:id/pay", to: "payments#pay", as: :pay_payment
 
   # Обране
   get  "favorites",             to: "favorites#index",  as: :favorites

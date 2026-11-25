@@ -2,21 +2,6 @@
 require "test_helper"
 
 class PaymentsTest < ActionDispatch::IntegrationTest
-  # LiqPay із тестовими ключами; запит статусу повертає заздалегідь задану відповідь
-  class FakeLiqpay < Liqpay
-    attr_accessor :status_response
-
-    def initialize
-      super(public_key: "sandbox_pub", private_key: "sandbox_priv", sandbox: true)
-    end
-
-    private
-
-    def post_api(_data, _signature)
-      status_response.to_json
-    end
-  end
-
   def checkout_online
     post add_to_cart_path(products(:sink))
     post orders_path, params: { order: { name: "Ольга", email: "olga@test.ua", phone: "+380931112233",
@@ -25,21 +10,14 @@ class PaymentsTest < ActionDispatch::IntegrationTest
     Order.find_by!(email: "olga@test.ua")
   end
 
-  # Тіло callback так, як його надсилає LiqPay
-  def callback_params(liqpay, payment, **info)
-    data = Base64.strict_encode64({ status: "success", order_id: payment.reference, amount: payment.amount.to_f,
-                                    currency: "UAH", payment_id: 987654 }.merge(info).to_json)
-    { data: data, signature: liqpay.sign(data) }
-  end
-
-  # ---------- Тестовий шлюз (ключів LiqPay немає) ----------
+  # ---------- Навчальний платіжний шлюз ----------
 
   test "після оформлення з оплатою карткою відкривається сторінка оплати" do
     order = checkout_online
     assert_redirected_to new_order_payment_path(order)
     follow_redirect!
     assert_response :success
-    assert_match "Тестовий платіжний шлюз", response.body
+    assert_match "Навчальний платіжний шлюз", response.body
     assert_equal 1, order.payments.count
   end
 
@@ -107,74 +85,6 @@ class PaymentsTest < ActionDispatch::IntegrationTest
     post add_to_cart_path(products(:sink))
     get new_order_path
     assert_select "input[value=?]", Order::ONLINE_PAYMENT, count: 0
-  end
-
-  # ---------- LiqPay ----------
-
-  test "з ключами LiqPay сторінка оплати веде на LiqPay з підписаними даними" do
-    liqpay = Liqpay.default = FakeLiqpay.new
-    order = checkout_online
-    follow_redirect!
-
-    assert_select "form[action=?]", Liqpay::CHECKOUT_URL do
-      assert_select "input[name=data]"
-      assert_select "input[name=signature]"
-      assert_select "input[name=authenticity_token]", count: 0
-    end
-    data = css_select("input[name=data]").first["value"]
-    params = liqpay.decode(data)
-    assert_equal order.payments.last.reference, params["order_id"]
-    assert_equal 1890.0, params["amount"]
-    assert_match "/payments/liqpay/callback", params["server_url"]
-    assert_equal liqpay.sign(data), css_select("input[name=signature]").first["value"]
-  end
-
-  test "callback LiqPay з правильним підписом зараховує оплату" do
-    liqpay = Liqpay.default = FakeLiqpay.new
-    payment = orders(:online_unpaid).payments.create!(provider: "liqpay", amount: 1890)
-
-    post liqpay_callback_path, params: callback_params(liqpay, payment)
-    assert_response :success
-    assert payment.reload.success?
-    assert_equal "987654", payment.external_id
-    assert orders(:online_unpaid).reload.paid?
-  end
-
-  test "callback з підробленим підписом відхиляється" do
-    Liqpay.default = FakeLiqpay.new
-    payment = orders(:online_unpaid).payments.create!(provider: "liqpay", amount: 1890)
-    forged = Liqpay.new(public_key: "sandbox_pub", private_key: "вгадав", sandbox: true)
-
-    post liqpay_callback_path, params: callback_params(forged, payment)
-    assert_response :bad_request
-    assert_not orders(:online_unpaid).reload.paid?
-  end
-
-  test "callback з іншою сумою не зараховує оплату" do
-    liqpay = Liqpay.default = FakeLiqpay.new
-    payment = orders(:online_unpaid).payments.create!(provider: "liqpay", amount: 1890)
-
-    post liqpay_callback_path, params: callback_params(liqpay, payment, amount: 1.0)
-    assert payment.reload.failure?
-    assert_not orders(:online_unpaid).reload.paid?
-  end
-
-  test "callback для невідомого платежу" do
-    liqpay = Liqpay.default = FakeLiqpay.new
-    payment = Payment.new(reference: "SD-0-NOPE", amount: 10)
-    post liqpay_callback_path, params: callback_params(liqpay, payment)
-    assert_response :not_found
-  end
-
-  test "повернення з LiqPay уточнює статус, навіть якщо callback не дійшов (localhost)" do
-    liqpay = Liqpay.default = FakeLiqpay.new
-    order = orders(:online_unpaid)
-    payment = order.payments.create!(provider: "liqpay", amount: 1890)
-    liqpay.status_response = { status: "sandbox", order_id: payment.reference, amount: 1890.0, currency: "UAH", payment_id: 555 }
-
-    get result_order_payment_path(order)
-    assert_redirected_to order_path(order)
-    assert order.reload.paid?
   end
 
   # ---------- Скасування ----------

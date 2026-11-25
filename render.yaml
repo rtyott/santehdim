@@ -1,0 +1,21 @@
+# Власний код: опис розгортання на Render (Blueprint — «інфраструктура як код»).
+# Render → New → Blueprint → репозиторій santehdim. Значення RAILS_MASTER_KEY береться з config/master.key.
+services:
+  - type: web
+    name: santehdim
+    runtime: docker
+    plan: free
+    branch: main
+    dockerfilePath: ./Dockerfile
+    dockerCommand: ./bin/rails server   # без Thruster: Puma слухає порт з PORT (10000 на Render)
+    healthCheckPath: /up
+    autoDeployTrigger: checksPass       # нова версія розгортається лише після зеленого CI на GitHub
+    envVars:
+      - key: RAILS_MASTER_KEY
+        sync: false
+      - key: ACTIVE_JOB_ADAPTER
+        value: async
+      - key: PAYMENT_TEST_MODE           # тестовий платіжний шлюз для демонстрації
+        value: "1"
+      - key: NOVA_POSHTA_API_KEY         # необов'язково
+        sync: false

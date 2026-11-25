@@ -2,6 +2,9 @@
 Rails.application.routes.draw do
   root "home#index"
 
+  # Перевірка, що застосунок працює (Render звертається сюди перед перемиканням на нову версію)
+  get "up", to: "rails/health#show", as: :rails_health_check
+
   # Каталог, пошук, картка товару, відгуки
   resources :products, only: [ :index, :show ] do
     resources :reviews, only: :create

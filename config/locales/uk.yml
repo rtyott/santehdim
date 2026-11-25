@@ -41,6 +41,10 @@ uk:
         price: "Вартість"
         free_from: "Сума для безкоштовної доставки"
         position: "Порядок"
+      category:
+        name: "Назва"
+        parent: "Батьківська категорія"
+        position: "Порядок"
       review:
         rating: "Оцінка"
         body: "Текст відгуку"

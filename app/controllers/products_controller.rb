@@ -42,5 +42,9 @@ class ProductsController < ApplicationController
     @product = Product.visible.with_attached_images.includes(:category).find(params[:id])
     @reviews = @product.reviews.approved.includes(:user).order(created_at: :desc)
     @review = Review.new
+    if logged_in?
+      @own_review = @product.reviews.find_by(user: current_user)
+      @can_review = @own_review.nil? && Review.purchased?(current_user, @product)
+    end
   end
 end

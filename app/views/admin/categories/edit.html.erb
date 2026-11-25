@@ -1,0 +1,6 @@
+<%# Власний код %>
+<% content_for :title, "Редагування категорії" %>
+<%= render "admin/shared/nav" %>
+<h1>Категорія «<%= @category.name_was %>»</h1>
+<%= render "form", category: @category %>
+<p><%= link_to "← До категорій", admin_categories_path %></p>

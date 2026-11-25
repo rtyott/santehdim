@@ -10,3 +10,9 @@ online_sink:
   product: sink
   quantity: 1
   price: 1890
+
+newcomer_bauedge:
+  order: newcomer_order
+  product: out_of_stock
+  quantity: 1
+  price: 2450

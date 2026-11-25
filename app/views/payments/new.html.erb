@@ -7,13 +7,28 @@
     <span><%= @order.delivery_cost.zero? ? "безкоштовно" : money(@order.delivery_cost) %></span></div>
   <div class="sum-row total"><span>До сплати:</span><span><%= money(@payment.amount) %></span></div>
 
+  <%= render "shared/errors", record: @card %>
+  <%= form_with scope: :card, url: pay_payment_path(@payment), class: "form card-form", data: { turbo: false } do |f| %>
+    <%= f.label :card_number, "Номер картки" %>
+    <%= f.text_field :card_number, value: nil, required: true, inputmode: "numeric", autocomplete: "cc-number",
+                     maxlength: 23, placeholder: "0000 0000 0000 0000" %>
+    <div class="card-row">
+      <div>
+        <%= f.label :expiry, "Термін дії" %>
+        <%= f.text_field :expiry, value: nil, required: true, inputmode: "numeric", autocomplete: "cc-exp",
+                         maxlength: 5, placeholder: "ММ/РР" %>
+      </div>
+      <div>
+        <%= f.label :cvv, "CVV" %>
+        <%= f.password_field :cvv, required: true, inputmode: "numeric", autocomplete: "cc-csc", maxlength: 3, placeholder: "•••" %>
+      </div>
+    </div>
+    <%= f.submit "Оплатити #{money(@payment.amount)}", class: "btn btn-accent btn-block" %>
+  <% end %>
   <div class="hint">
-    <b>Навчальний платіжний шлюз.</b> Справжня платіжна система не підключена, тому оплату можна лише
-    імітувати — гроші не списуються, дані картки не потрібні.
-  </div>
-  <div class="pay-actions">
-    <%= button_to "Імітувати успішну оплату", test_payment_path(@payment, outcome: "success"), class: "btn btn-accent" %>
-    <%= button_to "Імітувати відмову банку", test_payment_path(@payment, outcome: "failure"), class: "btn btn-light" %>
+    <b>Навчальний платіжний шлюз:</b> гроші не списуються, а дані картки не зберігаються.
+    Для перевірки: <b>4242 4242 4242 4242</b> — успішна оплата, <b>4000 0000 0000 0002</b> — відмова банку;
+    термін дії — будь-яка майбутня дата, CVV — будь-які 3 цифри.
   </div>
   <p><%= link_to "← Повернутися до замовлення", order_path(@order) %></p>
 </div>

@@ -11,7 +11,6 @@
   <% elsif @order.payable_online? %>
     <div class="pay-status unpaid">
       <% if last_payment&.failure? %>Попередня спроба оплати не вдалася.
-      <% elsif last_payment&.pending? && last_payment.provider == "liqpay" %>Очікуємо підтвердження оплати від LiqPay — оновіть сторінку за хвилину.
       <% else %>Замовлення ще не оплачено.<% end %>
       <%= link_to "Оплатити #{money(@order.total)} онлайн", new_order_payment_path(@order), class: "btn btn-accent btn-sm" %>
     </div>

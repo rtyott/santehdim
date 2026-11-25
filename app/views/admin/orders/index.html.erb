@@ -19,7 +19,8 @@
         <td><%= order.phone %></td>
         <td><%= order.delivery_name %></td>
         <td><%= money(order.total) %></td>
-        <td><span class="status <%= status_class(order.status) %>"><%= order.status %></span></td>
+        <td><span class="status <%= status_class(order.status) %>"><%= order.status %></span>
+          <% if order.paid? %><span class="muted small">оплачено</span><% end %></td>
       </tr>
     <% end %>
   </tbody>

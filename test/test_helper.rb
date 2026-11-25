@@ -11,6 +11,13 @@ module ActiveSupport
     fixtures :all
 
     # Add more helper methods to be used by all tests here...
+
+    # Власний код: тести не залежать від ключів LiqPay на комп'ютері розробника —
+    # за замовчуванням діє тестовий шлюз; тести LiqPay підставляють свій клієнт
+    setup do
+      Liqpay.default = nil
+      PaymentGateway.test_mode = nil
+    end
   end
 end
 

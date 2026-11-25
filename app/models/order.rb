@@ -1,12 +1,14 @@
-# Власний код: модель замовлення (UC-05, FR-025, FR-027, FR-030, FR-070..FR-073)
+# Власний код: модель замовлення (UC-05, FR-025, FR-027, FR-030, FR-070..FR-073, FR-080..FR-085)
 class Order < ApplicationRecord
   STATUSES = [ "Нове", "Оплачено", "В обробці", "Відправлено", "Виконано", "Скасовано" ].freeze
   PAYMENT = [ "При отриманні", "Картка онлайн" ].freeze
+  ONLINE_PAYMENT = "Картка онлайн".freeze
 
   belongs_to :user, optional: true # гість може оформити замовлення без реєстрації
   belongs_to :delivery_method
   has_many :order_items, dependent: :destroy
   has_many :products, through: :order_items
+  has_many :payments, dependent: :destroy
 
   before_validation :copy_delivery_name
   before_validation :clear_unused_delivery_fields, on: :create
@@ -23,6 +25,11 @@ class Order < ApplicationRecord
   validates :warehouse, presence: true, on: :create, if: -> { delivery_method&.nova_poshta? }
   validates :address, presence: true, on: :create, if: -> { delivery_method&.courier? }
   validate :delivery_method_available, on: :create
+  validate :online_payment_available, on: :create
+  validate :cancellation_is_final, on: :update
+
+  # Скасування повертає товари на склад (FR-085)
+  after_update :return_stock, if: -> { saved_change_to_status?(to: "Скасовано") }
 
   def items_total
     order_items.to_a.sum { |item| item.price * item.quantity }
@@ -44,6 +51,24 @@ class Order < ApplicationRecord
     [ city, warehouse.presence || address ].compact_blank.join(", ")
   end
 
+  def paid?
+    paid_at.present?
+  end
+
+  def online_payment?
+    payment_method == ONLINE_PAYMENT
+  end
+
+  # Оплатити онлайн можна неоплачене й нескасоване замовлення з оплатою карткою
+  def payable_online?
+    online_payment? && !paid? && status != "Скасовано"
+  end
+
+  # Позначка оплати; нове замовлення переходить у статус «Оплачено»
+  def mark_paid!
+    update!(paid_at: Time.current, status: status == "Нове" ? "Оплачено" : status)
+  end
+
   def tracking_url
     "https://novaposhta.ua/tracking/?cargo_number=#{ttn}" if ttn.present?
   end
@@ -61,6 +86,18 @@ class Order < ApplicationRecord
     self.city = self.city_ref = nil if delivery_method.pickup?
     self.warehouse = self.warehouse_ref = nil unless delivery_method.nova_poshta?
     self.address = nil unless delivery_method.courier?
+  end
+
+  def online_payment_available
+    errors.add(:payment_method, "— онлайн-оплата тимчасово недоступна") if online_payment? && PaymentGateway.provider.nil?
+  end
+
+  def cancellation_is_final
+    errors.add(:status, "— скасоване замовлення не можна відновити") if status_changed? && status_was == "Скасовано"
+  end
+
+  def return_stock
+    order_items.includes(:product).each { |item| item.product.increment!(:stock, item.quantity) }
   end
 
   def delivery_method_available

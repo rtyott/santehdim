@@ -12,7 +12,11 @@ class ApplicationController < ActionController::Base
 
   def current_user
     return nil unless session[:user_id]
-    @current_user ||= User.find_by(id: session[:user_id], blocked: false) # заблокований втрачає доступ одразу
+    return @current_user if defined?(@current_user)
+
+    user = User.find_by(id: session[:user_id], blocked: false) # заблокований втрачає доступ одразу
+    # Після зміни пароля старі сесії (на інших пристроях) стають недійсними
+    @current_user = (user if user && session[:password_fingerprint] == password_fingerprint(user))
   end
 
   def logged_in?
@@ -52,6 +56,18 @@ class ApplicationController < ActionController::Base
   # Замовлення бачить його власник, персонал або гість, який щойно його оформив
   def order_accessible?(order)
     session[:last_order_id] == order.id || (logged_in? && (order.user_id == current_user.id || staff?))
+  end
+
+  # Початок сесії після входу, реєстрації чи зміни пароля
+  def start_session_for(user)
+    session[:user_id] = user.id
+    session[:password_fingerprint] = password_fingerprint(user)
+    @current_user = user
+  end
+
+  # Короткий відбиток хешу пароля: змінюється разом із паролем, сам пароль із нього не відновити
+  def password_fingerprint(user)
+    Digest::SHA256.hexdigest(user.password_digest.to_s)[0, 16]
   end
 
   def require_login

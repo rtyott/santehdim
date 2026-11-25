@@ -36,6 +36,10 @@ Rails.application.routes.draw do
   post   "login",   to: "sessions#create"
   delete "logout",  to: "sessions#destroy"
   get    "account", to: "account#show"
+  get    "account/edit",     to: "account#edit",            as: :edit_account
+  patch  "account",          to: "account#update"
+  get    "account/password", to: "account#edit_password",   as: :account_password
+  patch  "account/password", to: "account#update_password"
 
   # Статичні сторінки з підвалу
   get "delivery", to: "pages#delivery"

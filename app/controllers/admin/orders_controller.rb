@@ -12,8 +12,8 @@ module Admin
 
     def update
       order = Order.find(params[:id])
-      if order.update(status: params.require(:order)[:status])
-        redirect_to admin_order_path(order), notice: "Статус замовлення №#{order.id}: «#{order.status}»"
+      if order.update(params.require(:order).permit(:status, :ttn))
+        redirect_to admin_order_path(order), notice: "Замовлення №#{order.id} оновлено: «#{order.status}»"
       else
         redirect_to admin_order_path(order), alert: order.errors.full_messages.join(". ")
       end

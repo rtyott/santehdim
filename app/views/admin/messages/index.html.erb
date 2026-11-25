@@ -1,0 +1,27 @@
+<%# Власний код: список звернень із фільтром за статусом (FR-062) %>
+<% content_for :title, "Звернення" %>
+<%= render "admin/shared/nav" %>
+<h1>Звернення клієнтів</h1>
+<div class="status-filter">
+  <%= link_to "Усі (#{@status_counts.values.sum})", admin_messages_path, class: ("active" if params[:status].blank?) %>
+  <% ContactMessage::STATUSES.each do |status| %>
+    <%= link_to "#{status} (#{@status_counts.fetch(status, 0)})", admin_messages_path(status: status),
+                class: ("active" if params[:status] == status) %>
+  <% end %>
+</div>
+<table class="table admin-table">
+  <thead><tr><th>№</th><th>Дата</th><th>Від кого</th><th>Тема</th><th>Повідомлення</th><th>Статус</th></tr></thead>
+  <tbody>
+    <% @messages.each do |message| %>
+      <tr>
+        <td><%= link_to "№#{message.id}", admin_message_path(message) %></td>
+        <td><%= message.created_at.strftime("%d.%m.%Y %H:%M") %></td>
+        <td><%= message.name %><%= " (гість)" unless message.user_id %><br><span class="muted small"><%= message.email %></span></td>
+        <td><%= message.subject %></td>
+        <td><%= link_to truncate(message.body, length: 80), admin_message_path(message) %></td>
+        <td><span class="status <%= status_class(message.status) %>"><%= message.status %></span></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
+<% if @messages.empty? %><p class="muted">Звернень із таким статусом немає.</p><% end %>

@@ -1,11 +1,13 @@
-# Власний код: оформлення замовлення (UC-05, FR-025..FR-027, NFR-032)
+# Власний код: оформлення замовлення (UC-05, FR-025..FR-027, FR-070..FR-072, NFR-032)
 class OrdersController < ApplicationController
   before_action :require_login, only: :repeat
 
   def new
     return redirect_to(cart_path, alert: "Кошик порожній") if cart.empty?
+    methods = DeliveryMethod.active.ordered
     @order = Order.new(name: current_user&.name, email: current_user&.email, phone: current_user&.phone,
-                       delivery_method: "Нова пошта", payment_method: "При отриманні")
+                       delivery_method: methods.find(&:nova_poshta?) || methods.first,
+                       payment_method: "При отриманні")
     load_summary
   end
 
@@ -66,9 +68,12 @@ class OrdersController < ApplicationController
     @items = cart_items
     @items_total = @items.sum { |i| i[:subtotal] }
     @discount_percent = CartController::PROMO_CODES.fetch(session[:promo].to_s, 0)
+    @goods_total = @items_total - (@items_total * @discount_percent / 100).round(2) # товари зі знижкою
+    @delivery_methods = DeliveryMethod.active.ordered
   end
 
   def order_params
-    params.require(:order).permit(:name, :email, :phone, :delivery_method, :payment_method, :address, :comment)
+    params.require(:order).permit(:name, :email, :phone, :delivery_method_id, :city, :city_ref,
+                                  :warehouse, :warehouse_ref, :address, :payment_method, :comment)
   end
 end

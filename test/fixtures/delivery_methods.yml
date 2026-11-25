@@ -1,0 +1,30 @@
+# Власний код: способи доставки для тестів (Нова пошта безкоштовна від 3000 грн)
+pickup:
+  name: Самовивіз
+  kind: pickup
+  price: 0
+  position: 1
+  active: true
+
+nova_poshta:
+  name: Нова пошта
+  kind: nova_poshta
+  price: 80
+  free_from: 3000
+  description: У відділення або поштомат за 1–3 дні.
+  position: 2
+  active: true
+
+courier:
+  name: Кур'єр
+  kind: courier
+  price: 150
+  position: 3
+  active: true
+
+archived:
+  name: Укрпошта
+  kind: courier
+  price: 60
+  position: 4
+  active: false

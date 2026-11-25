@@ -24,12 +24,16 @@
     <% if @order.discount > 0 %>
       <div class="sum-row discount"><span>Знижка:</span><span>−<%= money(@order.discount) %></span></div>
     <% end %>
-    <div class="sum-row"><span>Доставка (<%= @order.delivery_method %>):</span><span><%= money(@order.delivery_cost) %></span></div>
+    <div class="sum-row"><span>Доставка (<%= @order.delivery_name %>):</span><span><%= @order.delivery_cost.zero? ? "безкоштовно" : money(@order.delivery_cost) %></span></div>
     <div class="sum-row total"><span>До сплати:</span><span><%= money(@order.total) %></span></div>
     <hr>
     <p class="small"><b>Отримувач:</b> <%= @order.name %>, <%= @order.phone %>, <%= @order.email %><br>
-       <b>Адреса:</b> <%= @order.address.presence || "самовивіз" %><br>
+       <b><%= @order.delivery_method&.pickup? ? "Самовивіз" : "Адреса" %>:</b> <%= @order.delivery_address %><br>
        <b>Оплата:</b> <%= @order.payment_method %></p>
+    <% if @order.ttn.present? %>
+      <p class="small"><b>Номер накладної:</b> <%= link_to @order.ttn, @order.tracking_url, target: "_blank", rel: "noopener" %>
+        <span class="muted">(відстежити на сайті «Нової пошти»)</span></p>
+    <% end %>
   </aside>
 </div>
 <p><%= link_to "← Продовжити покупки", products_path %></p>

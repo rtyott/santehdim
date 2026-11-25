@@ -1,0 +1,16 @@
+<%# Власний код: форма способу доставки %>
+<%= render "shared/errors", record: delivery_method %>
+<%= form_with model: [ :admin, delivery_method ], class: "form admin-form" do |f| %>
+  <div class="form-grid">
+    <div><%= f.label :name, "Назва (бачать покупці)" %><%= f.text_field :name, required: true, maxlength: 60 %></div>
+    <div><%= f.label :kind, "Тип — визначає поля адреси" %>
+      <%= f.select :kind, DeliveryMethod::KINDS.map { |kind, label| [ label, kind ] } %></div>
+    <div><%= f.label :price, "Вартість, грн" %><%= f.number_field :price, step: 0.01, min: 0, required: true %></div>
+    <div><%= f.label :free_from, "Безкоштовно від суми, грн (необов'язково)" %><%= f.number_field :free_from, step: 0.01, min: 0 %></div>
+    <div><%= f.label :position, "Порядок у списку" %><%= f.number_field :position, step: 1 %></div>
+  </div>
+  <%= f.label :description, "Опис для покупців" %>
+  <%= f.text_area :description, rows: 2 %>
+  <label class="checkbox"><%= f.check_box :active %> Показувати покупцям</label>
+  <%= f.submit "Зберегти", class: "btn btn-primary" %>
+<% end %>

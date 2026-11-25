@@ -1,0 +1,6 @@
+<%# Власний код %>
+<% content_for :title, "Редагування доставки" %>
+<%= render "admin/shared/nav" %>
+<h1>Спосіб доставки «<%= @delivery_method.name %>»</h1>
+<%= render "form", delivery_method: @delivery_method %>
+<p><%= link_to "← До способів доставки", admin_delivery_methods_path %></p>

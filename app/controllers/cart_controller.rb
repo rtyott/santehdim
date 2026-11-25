@@ -7,6 +7,7 @@ class CartController < ApplicationController
     @items_total = @items.sum { |i| i[:subtotal] }
     @discount_percent = PROMO_CODES.fetch(session[:promo].to_s, 0)
     @discount = (@items_total * @discount_percent / 100).round(2)
+    @free_delivery = DeliveryMethod.active.where.not(free_from: nil).order(:free_from).first
   end
 
   def add

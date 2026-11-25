@@ -17,7 +17,7 @@ services:
         value: async
       - key: WEB_CONCURRENCY             # один процес Puma без кластера — менше пам'яті
         value: "0"
-      - key: PAYMENT_TEST_MODE           # тестовий платіжний шлюз для демонстрації
+      - key: PAYMENT_TEST_MODE           # навчальний платіжний шлюз
         value: "1"
-      - key: NOVA_POSHTA_API_KEY         # необов'язково
+      - key: NOVA_POSHTA_API_KEY         # ключ API «Нової пошти» (необов'язково)
         sync: false

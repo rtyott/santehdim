@@ -1,15 +1,14 @@
-# Власний код: вибір платіжного шлюзу (FR-080).
-# Є ключі LiqPay — оплата через LiqPay; немає — тестовий шлюз (лише в розробці
-# або з PAYMENT_TEST_MODE=1), щоб показати весь процес без справжньої платіжної системи.
+# Власний код: навчальний платіжний шлюз (FR-080).
+# Справжня платіжна система не підключена: оплату карткою імітує тестовий шлюз.
+# Він увімкнений у розробці й тестах, а в продакшні — лише зі змінною PAYMENT_TEST_MODE=1.
 module PaymentGateway
+  PROVIDER = "test".freeze
+
   class << self
     attr_writer :test_mode # у тестах можна вимкнути тестовий шлюз
 
     def provider
-      return "liqpay" if Liqpay.configured?
-      return "test" if test_mode?
-
-      nil
+      PROVIDER if test_mode?
     end
 
     def test_mode?

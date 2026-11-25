@@ -65,9 +65,9 @@
       <h3><span class="step-num">3</span> Оплата</h3>
       <label class="radio"><%= f.radio_button :payment_method, "При отриманні" %> При отриманні
         <span class="muted small">(готівкою або карткою)</span></label>
-      <% if (provider = PaymentGateway.provider) %>
+      <% if PaymentGateway.provider %>
         <label class="radio"><%= f.radio_button :payment_method, Order::ONLINE_PAYMENT %> <%= Order::ONLINE_PAYMENT %>
-          <span class="muted small">(Visa / Mastercard, Apple Pay, Google Pay<%= provider == "liqpay" ? " через LiqPay" : " — тестовий режим" %>)</span></label>
+          <span class="muted small">(навчальний режим — оплата імітується)</span></label>
         <p class="muted small">Після підтвердження замовлення відкриється сторінка оплати.</p>
       <% end %>
       <%= f.label :comment, "Коментар до замовлення" %>

@@ -63,10 +63,13 @@
 
     <section class="step">
       <h3><span class="step-num">3</span> Оплата</h3>
-      <% Order::PAYMENT.each do |method| %>
-        <label class="radio"><%= f.radio_button :payment_method, method %> <%= method %></label>
+      <label class="radio"><%= f.radio_button :payment_method, "При отриманні" %> При отриманні
+        <span class="muted small">(готівкою або карткою)</span></label>
+      <% if (provider = PaymentGateway.provider) %>
+        <label class="radio"><%= f.radio_button :payment_method, Order::ONLINE_PAYMENT %> <%= Order::ONLINE_PAYMENT %>
+          <span class="muted small">(Visa / Mastercard, Apple Pay, Google Pay<%= provider == "liqpay" ? " через LiqPay" : " — тестовий режим" %>)</span></label>
+        <p class="muted small">Після підтвердження замовлення відкриється сторінка оплати.</p>
       <% end %>
-      <p class="muted small">Онлайн-оплата через LiqPay буде підключена в наступній версії. Зараз замовлення отримає статус «Нове».</p>
       <%= f.label :comment, "Коментар до замовлення" %>
       <%= f.text_area :comment, rows: 2 %>
     </section>

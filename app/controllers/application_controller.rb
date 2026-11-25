@@ -2,7 +2,7 @@
 class ApplicationController < ActionController::Base
   before_action :load_nav_categories
 
-  helper_method :current_user, :logged_in?, :staff?, :admin?, :cart, :cart_count, :favorite_ids
+  helper_method :current_user, :logged_in?, :staff?, :admin?, :cart, :cart_count, :favorite_ids, :order_accessible?
 
   private
 
@@ -47,6 +47,11 @@ class ApplicationController < ActionController::Base
       next unless product
       { product: product, quantity: qty.to_i, subtotal: product.price * qty.to_i }
     end
+  end
+
+  # Замовлення бачить його власник, персонал або гість, який щойно його оформив
+  def order_accessible?(order)
+    session[:last_order_id] == order.id || (logged_in? && (order.user_id == current_user.id || staff?))
   end
 
   def require_login

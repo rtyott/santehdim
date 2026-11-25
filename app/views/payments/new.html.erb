@@ -1,0 +1,33 @@
+<%# Власний код: сторінка онлайн-оплати замовлення (FR-081) %>
+<% content_for :title, "Оплата замовлення №#{@order.id}" %>
+<div class="card pay-box">
+  <h1>Оплата замовлення №<%= @order.id %></h1>
+  <div class="sum-row"><span>Товари:</span><span><%= money(@order.items_total - @order.discount) %></span></div>
+  <div class="sum-row"><span>Доставка (<%= @order.delivery_name %>):</span>
+    <span><%= @order.delivery_cost.zero? ? "безкоштовно" : money(@order.delivery_cost) %></span></div>
+  <div class="sum-row total"><span>До сплати:</span><span><%= money(@payment.amount) %></span></div>
+
+  <% if @checkout %>
+    <%# Форма веде на сайт LiqPay, тому без CSRF-токена і без Turbo %>
+    <%= form_with url: Liqpay::CHECKOUT_URL, method: :post, authenticity_token: false, data: { turbo: false } do %>
+      <%= hidden_field_tag :data, @checkout[:data], id: nil %>
+      <%= hidden_field_tag :signature, @checkout[:signature], id: nil %>
+      <button type="submit" class="btn btn-accent btn-block">Оплатити <%= money(@payment.amount) %> через LiqPay</button>
+    <% end %>
+    <p class="muted small">Ви перейдете на захищену сторінку LiqPay (ПриватБанк): картка Visa / Mastercard, Apple Pay
+      або Google Pay. Дані картки ми не отримуємо і не зберігаємо.</p>
+    <% if @liqpay.sandbox? %>
+      <p class="hint">Тестовий режим LiqPay (sandbox): гроші не списуються. Використайте тестову картку з документації LiqPay.</p>
+    <% end %>
+  <% else %>
+    <div class="hint">
+      <b>Тестовий платіжний шлюз.</b> Ключі LiqPay не налаштовані, тому оплату можна лише імітувати —
+      гроші не списуються.
+    </div>
+    <div class="pay-actions">
+      <%= button_to "Імітувати успішну оплату", test_payment_path(@payment, outcome: "success"), class: "btn btn-accent" %>
+      <%= button_to "Імітувати відмову банку", test_payment_path(@payment, outcome: "failure"), class: "btn btn-light" %>
+    </div>
+  <% end %>
+  <p><%= link_to "← Повернутися до замовлення", order_path(@order) %></p>
+</div>

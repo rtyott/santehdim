@@ -9,6 +9,7 @@ uk:
       category: "Категорія"
       contact_message: "Звернення"
       delivery_method: "Спосіб доставки"
+      payment: "Платіж"
     attributes:
       user:
         name: "Ім'я"

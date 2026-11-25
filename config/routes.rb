@@ -17,7 +17,13 @@ Rails.application.routes.draw do
   # Оформлення замовлення
   resources :orders, only: [ :new, :create, :show ] do
     member { post :repeat }
+    # Онлайн-оплата: /orders/:order_id/payment/new і повернення з LiqPay
+    resource :payment, only: :new do
+      match :result, via: [ :get, :post ]
+    end
   end
+  post "payments/liqpay/callback", to: "payments#liqpay_callback", as: :liqpay_callback
+  post "payments/:id/test",        to: "payments#test_complete",   as: :test_payment
 
   # Обране
   get  "favorites",             to: "favorites#index",  as: :favorites

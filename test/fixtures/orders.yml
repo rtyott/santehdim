@@ -13,3 +13,17 @@ buyer_order:
   status: Виконано
   discount: 0
   total: 3899
+
+# Неоплачене замовлення з оплатою карткою онлайн (самовивіз, 1 раковина)
+online_unpaid:
+  user: buyer
+  name: Іван Петренко
+  email: buyer@test.ua
+  phone: "+380501112233"
+  delivery_method: pickup
+  delivery_name: Самовивіз
+  delivery_cost: 0
+  payment_method: Картка онлайн
+  status: Нове
+  discount: 0
+  total: 1890

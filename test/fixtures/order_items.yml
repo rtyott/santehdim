@@ -4,3 +4,9 @@ buyer_mixer:
   product: mixer
   quantity: 1
   price: 3899
+
+online_sink:
+  order: online_unpaid
+  product: sink
+  quantity: 1
+  price: 1890

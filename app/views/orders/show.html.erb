@@ -4,6 +4,20 @@
 <p>Статус: <span class="status <%= status_class(@order.status) %>"><%= @order.status %></span>
    · від <%= @order.created_at.strftime("%d.%m.%Y %H:%M") %></p>
 
+<% if @order.online_payment? %>
+  <% last_payment = @order.payments.order(:id).last %>
+  <% if @order.paid? %>
+    <div class="pay-status paid">Оплачено онлайн <%= @order.paid_at.strftime("%d.%m.%Y о %H:%M") %>.</div>
+  <% elsif @order.payable_online? %>
+    <div class="pay-status unpaid">
+      <% if last_payment&.failure? %>Попередня спроба оплати не вдалася.
+      <% elsif last_payment&.pending? && last_payment.provider == "liqpay" %>Очікуємо підтвердження оплати від LiqPay — оновіть сторінку за хвилину.
+      <% else %>Замовлення ще не оплачено.<% end %>
+      <%= link_to "Оплатити #{money(@order.total)} онлайн", new_order_payment_path(@order), class: "btn btn-accent btn-sm" %>
+    </div>
+  <% end %>
+<% end %>
+
 <div class="cart-layout">
   <table class="table">
     <thead><tr><th>Товар</th><th>Ціна</th><th>К-сть</th><th>Сума</th></tr></thead>

@@ -21,7 +21,8 @@ class PaymentsTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_order_payment_path(order)
     follow_redirect!
     assert_response :success
-    assert_match "Навчальний платіжний шлюз", response.body
+    assert_select "h1", /Оплата замовлення/
+    assert_select "input[name=?][data-controller=?]", "card[expiry]", "card-expiry"
     assert_select "input[name=?]", "card[card_number]"
     assert_select "input[name=?]", "card[expiry]"
     assert_select "input[name=?]", "card[cvv]"

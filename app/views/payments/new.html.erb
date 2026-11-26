@@ -16,7 +16,8 @@
       <div>
         <%= f.label :expiry, "Термін дії" %>
         <%= f.text_field :expiry, value: nil, required: true, inputmode: "numeric", autocomplete: "cc-exp",
-                         maxlength: 5, placeholder: "ММ/РР" %>
+                         maxlength: 5, placeholder: "ММ/РР",
+                         data: { controller: "card-expiry", action: "input->card-expiry#format" } %>
       </div>
       <div>
         <%= f.label :cvv, "CVV" %>
@@ -25,10 +26,5 @@
     </div>
     <%= f.submit "Оплатити #{money(@payment.amount)}", class: "btn btn-accent btn-block" %>
   <% end %>
-  <div class="hint">
-    <b>Навчальний платіжний шлюз:</b> гроші не списуються, а дані картки не зберігаються.
-    Для перевірки: <b>4242 4242 4242 4242</b> — успішна оплата, <b>4000 0000 0000 0002</b> — відмова банку;
-    термін дії — будь-яка майбутня дата, CVV — будь-які 3 цифри.
-  </div>
   <p><%= link_to "← Повернутися до замовлення", order_path(@order) %></p>
 </div>

@@ -13,10 +13,13 @@ class SessionsController < ApplicationController
       flash.now[:alert] = "Обліковий запис заблоковано. Зверніться до адміністратора магазину."
       render :new, status: 422
     elsif user&.authenticate(params[:password])
-      saved_cart = cart.dup
-      saved_favorites = favorite_ids.dup
+      # Кошик і обране переносяться в обліковий запис лише від гостя.
+      # Якщо в цьому браузері вже був увійшов інший користувач, його кошик не дістається новому.
+      from_guest = current_user.nil?
+      saved_cart = from_guest ? cart.dup : {}
+      saved_favorites = from_guest ? favorite_ids.dup : []
       reset_session # нова сесія після входу (захист від фіксації сесії)
-      session[:cart] = saved_cart          # кошик гостя переноситься в обліковий запис
+      session[:cart] = saved_cart
       session[:favorites] = saved_favorites
       start_session_for(user)
       redirect_to(user.staff? ? admin_root_path : account_path, notice: "Вітаємо, #{user.name}!")
@@ -26,9 +29,10 @@ class SessionsController < ApplicationController
     end
   end
 
+  # Вихід повністю очищає сесію: кошик, обране, промокод і доступ до останнього замовлення,
+  # щоб наступний користувач цього браузера нічого з них не побачив
   def destroy
-    session.delete(:user_id)
-    session.delete(:password_fingerprint)
+    reset_session
     redirect_to root_path, notice: "Ви вийшли з облікового запису"
   end
 end

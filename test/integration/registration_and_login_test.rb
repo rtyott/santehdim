@@ -57,6 +57,24 @@ class RegistrationAndLoginTest < ActionDispatch::IntegrationTest
     assert_equal 1, session[:cart][products(:mixer).id.to_s]
   end
 
+  test "після виходу кошик і обране порожні" do
+    sign_in_as users(:buyer)
+    post add_to_cart_path(products(:mixer))
+    post toggle_favorite_path(products(:mixer))
+    delete logout_path
+    get cart_path
+    assert_empty session[:cart].to_h
+    assert_empty Array(session[:favorites])
+  end
+
+  test "кошик одного покупця не переходить до іншого при зміні облікового запису" do
+    sign_in_as users(:buyer)
+    post add_to_cart_path(products(:mixer))
+    sign_in_as users(:newcomer)
+    assert_redirected_to account_path
+    assert_empty session[:cart].to_h
+  end
+
   test "вихід з облікового запису" do
     sign_in_as users(:buyer)
     delete logout_path

@@ -17,13 +17,13 @@
         <td><%= method.free_from ? money(method.free_from) : "—" %></td>
         <td><%= @orders_count.fetch(method.id, 0) %></td>
         <td><%= method.active? ? "Увімкнено" : "Вимкнено" %></td>
-        <td class="card-actions">
+        <td class="actions-cell"><div class="actions">
           <%= link_to "Редагувати", edit_admin_delivery_method_path(method), class: "btn btn-light btn-sm" %>
           <% if method.active? || @orders_count.fetch(method.id, 0).zero? %>
             <%= button_to @orders_count.fetch(method.id, 0).zero? ? "Видалити" : "Вимкнути", admin_delivery_method_path(method),
                           method: :delete, class: "btn btn-danger btn-sm" %>
           <% end %>
-        </td>
+        </div></td>
       </tr>
     <% end %>
   </tbody>

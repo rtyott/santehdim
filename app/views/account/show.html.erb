@@ -25,9 +25,9 @@
               <td><%= money(order.total) %></td>
               <td><span class="status <%= status_class(order.status) %>"><%= order.status %></span>
                 <% if order.ttn.present? %><br><%= tracking_link(order, "ТТН #{order.ttn}", class: "small") %><% end %></td>
-              <td class="card-actions">
+              <td class="actions-cell"><div class="actions">
                 <% if order.payable_online? %><%= link_to "Оплатити", new_order_payment_path(order), class: "btn btn-accent btn-sm" %><% end %>
-                <%= button_to "Повторити", repeat_order_path(order), class: "btn btn-light btn-sm" %></td>
+                <%= button_to "Повторити", repeat_order_path(order), class: "btn btn-light btn-sm" %></div></td>
             </tr>
           <% end %>
         </tbody>

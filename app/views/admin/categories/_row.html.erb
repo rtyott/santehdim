@@ -3,13 +3,13 @@
   <td style="padding-left: <%= 10 + depth * 24 %>px"><%= "└ " if depth > 0 %><b><%= category.name %></b></td>
   <td><%= @product_counts.fetch(category.id, 0) %></td>
   <td><%= category.position %></td>
-  <td class="card-actions">
+  <td class="actions-cell"><div class="actions">
     <%= link_to "Редагувати", edit_admin_category_path(category), class: "btn btn-light btn-sm" %>
     <% if depth < Category::MAX_DEPTH - 1 %>
       <%= link_to "+ Підкатегорія", new_admin_category_path(parent_id: category.id), class: "btn btn-light btn-sm" %>
     <% end %>
     <%= button_to "Видалити", admin_category_path(category), method: :delete, class: "btn btn-danger btn-sm" %>
-  </td>
+  </div></td>
 </tr>
 <% category.children.each do |child| %>
   <%= render "admin/categories/row", category: child, depth: depth + 1 %>

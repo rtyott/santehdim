@@ -189,9 +189,9 @@ h1 { font-size: 1.6rem; margin: 0 0 16px; }
 .stat { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; color: var(--muted); }
 .stat span { display: block; font-size: 1.5rem; font-weight: 700; color: var(--text); }
 .admin-table { border: 1px solid var(--border); }
-.admin-table .actions-cell { width: 1%; white-space: nowrap; }
-.admin-table .actions { display: flex; gap: 6px; align-items: center; justify-content: flex-end; }
-.admin-table .actions form { margin: 0; }
+.table .actions-cell { width: 1%; white-space: nowrap; }
+.table .actions { display: flex; gap: 6px; align-items: center; justify-content: flex-end; }
+.table .actions form { margin: 0; }
 .row-hidden { opacity: .55; }
 .admin-thumb > * { width: 48px; height: 48px; object-fit: contain; border: 1px solid var(--border); border-radius: 6px; background: #fff; }
 .admin-photos { display: flex; gap: 12px; flex-wrap: wrap; max-width: 800px; }
